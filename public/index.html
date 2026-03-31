@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vejoin — Buy, Sell, Deliver</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{cream:{50:'#FFFDF7',100:'#FFF8F0',200:'#FFF1E6',300:'#F5E6D3',400:'#E8D5C4',500:'#D4BFA8',600:'#C4A882',700:'#A88B64',800:'#7A6558',900:'#2C1810'},caramel:{400:'#D4956A',500:'#C47D4E',600:'#A8623A',700:'#8A4E2E'},terracotta:{500:'#C0544F',600:'#A8433F'},sage:{500:'#5B8C5A',600:'#4A7349'},gold:{500:'#D4A24E',600:'#B8882E'}},fontFamily:{display:['Playfair Display','serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+:root{--bg:#FFF8F0;--card:#FFFCF7;--fg:#2C1810;--muted:#7A6558;--accent:#C47D4E;--border:#E8D5C4;--success:#5B8C5A;--warning:#D4A24E;--danger:#C0544F}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:#FFF1E6}::-webkit-scrollbar-thumb{background:#E8D5C4;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#C47D4E}
+.bg-pattern{background-image:radial-gradient(circle at 20% 50%,rgba(196,125,78,.06) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(212,162,78,.06) 0%,transparent 50%),radial-gradient(circle at 50% 80%,rgba(196,84,79,.04) 0%,transparent 50%)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;pointer-events:none;z-index:0;animation:bf 12s ease-in-out infinite alternate}
+@keyframes bf{0%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.1)}100%{transform:translate(-20px,30px) scale(.95)}}
+.product-card{transition:transform .3s,box-shadow .3s}.product-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(44,24,16,.1)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(44,24,16,.5);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-backdrop.active{display:flex}
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes su{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-content{animation:su .3s ease}
+.toast-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:14px 20px;border-radius:10px;color:#fff;font-weight:500;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);animation:ti .3s ease,to .3s ease 2.7s forwards;max-width:360px}
+@keyframes ti{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes to{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(60px)}}
+.sidebar-panel{position:fixed;top:0;right:-460px;width:440px;max-width:95vw;height:100vh;background:var(--card);z-index:1100;transition:right .35s cubic-bezier(.4,0,.2,1);box-shadow:-10px 0 40px rgba(44,24,16,.1);overflow-y:auto}
+.sidebar-panel.open{right:0}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(44,24,16,.4);z-index:1050;display:none;backdrop-filter:blur(3px)}
+.sidebar-overlay.open{display:block}
+.img-zoom{overflow:hidden}.img-zoom img{transition:transform .5s}.img-zoom:hover img{transform:scale(1.08)}
+.tab-active{border-bottom:3px solid var(--accent);color:var(--accent)!important;font-weight:600}
+.rider-map{background:linear-gradient(135deg,#F5E6D3 0%,#FFF1E6 100%);position:relative;overflow:hidden}
+.rider-map::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23C47D4E' fill-opacity='.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.rider-dot{width:14px;height:14px;border-radius:50%;background:var(--accent);position:absolute;animation:rm 8s ease-in-out infinite}
+@keyframes rm{0%{top:20%;left:15%}25%{top:40%;left:45%}50%{top:55%;left:70%}75%{top:35%;left:55%}100%{top:20%;left:15%}}
+.badge-pulse{animation:bp 2s ease-in-out infinite}@keyframes bp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.nav-link{position:relative}.nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width .25s}.nav-link:hover::after,.nav-link.active::after{width:100%}
+.mobile-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);z-index:900;padding:6px 0 env(safe-area-inset-bottom,6px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="bg-pattern min-h-screen">
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 border-b border-cream-400" style="background:rgba(255,248,240,.88);backdrop-filter:blur(16px)">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="flex items-center justify-between h-16">
+<a href="#" onclick="go('home');return false" class="flex items-center gap-2 shrink-0">
+<div class="w-9 h-9 rounded-lg bg-caramel-500 flex items-center justify-center"><i class="fas fa-store text-white text-sm"></i></div>
+<span class="font-display font-extrabold text-xl text-cream-900 tracking-tight">Vejoin</span>
+</a>
+<div class="hidden md:flex flex-1 max-w-xl mx-8">
+<div class="relative w-full">
+<input type="text" id="searchInput" placeholder="Search products, brands..." class="w-full h-10 pl-4 pr-12 rounded-full border border-cream-400 bg-white/70 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" onkeydown="if(event.key==='Enter')doSearch()">
+<button onclick="doSearch()" class="absolute right-1 top-1 w-8 h-8 rounded-full bg-caramel-500 text-white flex items-center justify-center hover:bg-caramel-600"><i class="fas fa-search text-xs"></i></button>
+</div>
+</div>
+<div class="hidden md:flex items-center gap-1">
+<a href="#" onclick="go('home');return false" class="nav-link active px-3 py-2 text-sm font-medium text-cream-900 hover:text-caramel-500" data-nav="home">Home</a>
+<a href="#" onclick="go('categories');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="categories">Categories</a>
+<a href="#" onclick="go('rider');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="rider"><i class="fas fa-motorcycle mr-1"></i>Riders</a>
+<a href="#" onclick="go('sell');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="sell">Sell</a>
+</div>
+<div class="flex items-center gap-2">
+<button onclick="openCart()" class="relative w-10 h-10 rounded-full bg-cream-200 flex items-center justify-center hover:bg-cream-300" aria-label="Cart">
+<i class="fas fa-shopping-bag text-cream-900"></i>
+<span id="cartBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-terracotta-500 text-white text-[10px] font-bold flex items-center justify-center badge-pulse hidden">0</span>
+</button>
+<button onclick="toast('No new notifications','info')" class="relative w-10 h-10 rounded-full bg-cream-200 items-center justify-center hover:bg-cream-300 hidden sm:flex" aria-label="Notifications"><i class="fas fa-bell text-cream-900"></i></button>
+<div id="authBtn"><button onclick="openAuth('login')" class="h-10 px-5 rounded-full bg-caramel-500 text-white text-sm font-semibold hover:bg-caramel-600 shadow-sm">Sign In</button></div>
+<div id="profBtn" class="hidden">
+<button onclick="document.getElementById('profDrop').classList.toggle('hidden')" class="flex items-center gap-2 h-10 pl-2 pr-3 rounded-full bg-cream-200 hover:bg-cream-300">
+<div class="w-7 h-7 rounded-full bg-caramel-500 text-white flex items-center justify-center text-xs font-bold" id="avInit">U</div>
+<span class="text-sm font-medium text-cream-900 hidden sm:inline" id="avName">User</span>
+<i class="fas fa-chevron-down text-[10px] text-cream-800"></i>
+</button>
+<div id="profDrop" class="hidden absolute right-4 top-14 w-52 bg-white rounded-xl shadow-xl border border-cream-400 py-2 z-50">
+<a href="#" onclick="go('profile');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-user w-4 text-cream-800"></i>My Profile</a>
+<a href="#" onclick="go('orders');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-box w-4 text-cream-800"></i>My Orders</a>
+<a href="#" onclick="go('sell');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-tag w-4 text-cream-800"></i>Sell Items</a>
+<a href="#" onclick="go('rider');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-motorcycle w-4 text-cream-800"></i>Rider Dashboard</a>
+<hr class="my-1 border-cream-300">
+<a href="#" onclick="signOut();return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-terracotta-500 hover:bg-cream-100"><i class="fas fa-sign-out-alt w-4"></i>Sign Out</a>
+</div>
+</div>
+<button onclick="document.getElementById('mobMenu').classList.toggle('hidden')" class="md:hidden w-10 h-10 rounded-full bg-cream-200 flex items-center justify-center"><i class="fas fa-bars text-cream-900"></i></button>
+</div>
+</div>
+<div class="md:hidden pb-3"><div class="relative"><input type="text" id="mobSearch" placeholder="Search..." class="w-full h-10 pl-4 pr-12 rounded-full border border-cream-400 bg-white/70 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()" class="absolute right-1 top-1 w-8 h-8 rounded-full bg-caramel-500 text-white flex items-center justify-center"><i class="fas fa-search text-xs"></i></button></div></div>
+</div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobMenu" class="fixed inset-0 z-[950] hidden">
+<div class="absolute inset-0 bg-cream-900/40" onclick="this.parentElement.classList.add('hidden')"></div>
+<div class="absolute right-0 top-0 h-full w-72 bg-cream-50 shadow-2xl p-6 flex flex-col gap-2">
+<div class="flex justify-between items-center mb-4"><span class="font-display font-bold text-lg">Menu</span><button onclick="document.getElementById('mobMenu').classList.add('hidden')" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center"><i class="fas fa-times text-sm"></i></button></div>
+<a href="#" onclick="go('home');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-home w-5 text-caramel-500"></i>Home</a>
+<a href="#" onclick="go('categories');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-th-large w-5 text-caramel-500"></i>Categories</a>
+<a href="#" onclick="go('rider');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-motorcycle w-5 text-caramel-500"></i>Riders</a>
+<a href="#" onclick="go('sell');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-tag w-5 text-caramel-500"></i>Sell</a>
+<a href="#" onclick="go('orders');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-box w-5 text-caramel-500"></i>Orders</a>
+<a href="#" onclick="go('profile');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-user w-5 text-caramel-500"></i>Profile</a>
+</div>
+</div>
+
+<!-- MAIN -->
+<main id="app"></main>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModal">
+<div class="modal-content bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl overflow-hidden">
+<div class="p-8">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-display font-extrabold text-2xl text-cream-900" id="authTitle">Sign In</h2>
+<button onclick="closeAuth()" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center hover:bg-cream-300"><i class="fas fa-times text-sm"></i></button>
+</div>
+<form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label><input type="email" id="loginEmail" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="you@example.com"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Password</label><input type="password" id="loginPass" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Enter password"></div>
+<div id="loginErr" class="text-sm text-terracotta-500 hidden"></div>
+<button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Sign In</button>
+<p class="text-center text-sm text-cream-800">Don't have an account? <a href="#" onclick="openAuth('register');return false" class="text-caramel-500 font-semibold hover:text-caramel-600">Sign Up</a></p>
+</form>
+<form id="regForm" onsubmit="doRegister(event)" class="space-y-4 hidden">
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Full Name</label><input type="text" id="regName" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="John Doe"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label><input type="email" id="regEmail" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="you@example.com"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Password</label><input type="password" id="regPass" required minlength="6" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Min 6 characters"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Confirm Password</label><input type="password" id="regConf" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Repeat password"></div>
+<div id="regErr" class="text-sm text-terracotta-500 hidden"></div>
+<button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Create Account</button>
+<p class="text-center text-sm text-cream-800">Already have an account? <a href="#" onclick="openAuth('login');return false" class="text-caramel-500 font-semibold hover:text-caramel-600">Sign In</a></p>
+</form>
+</div>
+</div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-backdrop" id="prodModal" onclick="if(event.target===this)this.classList.remove('active')">
+<div class="modal-content bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl" id="prodModalInner"></div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="sidebar-overlay" id="cartOv" onclick="closeCart()"></div>
+<div class="sidebar-panel" id="cartSB">
+<div class="p-6">
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-display font-extrabold text-xl text-cream-900"><i class="fas fa-shopping-bag text-caramel-500 mr-2"></i>Your Cart</h2>
+<button onclick="closeCart()" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center hover:bg-cream-300"><i class="fas fa-times text-sm"></i></button>
+</div>
+<div id="cartItems" class="space-y-4 mb-6"></div>
+<div id="cartEmpty" class="text-center py-12 hidden"><i class="fas fa-shopping-bag text-4xl text-cream-400 mb-3"></i><p class="text-cream-800 font-medium">Your cart is empty</p></div>
+<div id="cartFoot" class="border-t border-cream-300 pt-4 hidden">
+<div class="flex justify-between items-center mb-2"><span class="text-cream-800">Subtotal</span><span class="font-semibold text-cream-900" id="cSub">$0.00</span></div>
+<div class="flex justify-between items-center mb-2"><span class="text-cream-800">Delivery</span><span class="font-semibold text-sage-500" id="cDel">$0.00</span></div>
+<div class="flex justify-between items-center mb-4 text-lg"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="cTot">$0.00</span></div>
+<button onclick="doCheckout()" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Proceed to Checkout</button>
+<p class="text-center text-xs text-cream-500 mt-3"><i class="fas fa-motorcycle mr-1"></i>Delivered by Vejoin Riders</p>
+</div>
+</div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-backdrop" id="coModal" onclick="if(event.target===this)this.classList.remove('active')">
+<div class="modal-content bg-white rounded-2xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl p-8">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-display font-extrabold text-2xl text-cream-900">Checkout</h2>
+<button onclick="document.getElementById('coModal').classList.remove('active')" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center hover:bg-cream-300"><i class="fas fa-times text-sm"></i></button>
+</div>
+<form onsubmit="placeOrder(event)" class="space-y-5">
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Delivery Address</label><input type="text" required id="coAddr" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Full address"></div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-medium text-cream-900 mb-1">City</label><input type="text" required id="coCity" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="City"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">ZIP</label><input type="text" required id="coZip" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="00000"></div>
+</div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Phone</label><input type="tel" required id="coPhone" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="+1 (555) 000-0000"></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Delivery Speed</label>
+<div class="flex gap-3">
+<label class="flex-1 p-3 rounded-xl border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5 text-center"><input type="radio" name="spd" value="4.99" class="hidden" checked onchange="updCO()"><i class="fas fa-truck text-cream-800 mb-1"></i><div class="text-sm font-medium">Standard</div><div class="text-xs text-cream-800">3-5 days</div></label>
+<label class="flex-1 p-3 rounded-xl border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5 text-center"><input type="radio" name="spd" value="9.99" class="hidden" onchange="updCO()"><i class="fas fa-shipping-fast text-caramel-500 mb-1"></i><div class="text-sm font-medium">Express</div><div class="text-xs text-cream-800">1-2 days</div></label>
+<label class="flex-1 p-3 rounded-xl border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5 text-center"><input type="radio" name="spd" value="14.99" class="hidden" onchange="updCO()"><i class="fas fa-bolt text-gold-500 mb-1"></i><div class="text-sm font-medium">Same Day</div><div class="text-xs text-cream-800">Today</div></label>
+</div></div>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Payment</label>
+<select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>Credit/Debit Card</option><option>PayPal</option><option>Apple Pay</option><option>Cash on Delivery</option></select></div>
+<div class="bg-cream-100 rounded-xl p-4">
+<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Items</span><span class="text-sm font-medium" id="coItems">0</span></div>
+<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Subtotal</span><span class="text-sm font-medium" id="coSub">$0</span></div>
+<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Delivery</span><span class="text-sm font-medium" id="coDel">$4.99</span></div>
+<hr class="my-2 border-cream-300">
+<div class="flex justify-between"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="coTot">$0</span></div>
+</div>
+<button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20"><i class="fas fa-lock mr-2"></i>Place Order</button>
+</form>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-cream-900 text-cream-400 pt-16 pb-24 md:pb-8 mt-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+<div class="col-span-2 md:col-span-1">
+<div class="flex items-center gap-2 mb-4"><div class="w-9 h-9 rounded-lg bg-caramel-500 flex items-center justify-center"><i class="fas fa-store text-white text-sm"></i></div><span class="font-display font-extrabold text-xl text-white">Vejoin</span></div>
+<p class="text-sm leading-relaxed">The marketplace that delivers. Buy, sell, and ship with confidence.</p>
+</div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Marketplace</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('categories');return false" class="hover:text-caramel-400">All Categories</a></li><li><a href="#" class="hover:text-caramel-400">Deals</a></li><li><a href="#" class="hover:text-caramel-400">Trending</a></li></ul></div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Selling</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('sell');return false" class="hover:text-caramel-400">List an Item</a></li><li><a href="#" class="hover:text-caramel-400">Seller Hub</a></li><li><a href="#" class="hover:text-caramel-400">Guidelines</a></li></ul></div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Riders</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('rider');return false" class="hover:text-caramel-400">Apply Now</a></li><li><a href="#" class="hover:text-caramel-400">Dashboard</a></li><li><a href="#" class="hover:text-caramel-400">Earnings</a></li></ul></div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Support</h4><ul class="space-y-2 text-sm"><li><a href="#" class="hover:text-caramel-400">Help Center</a></li><li><a href="#" class="hover:text-caramel-400">Contact Us</a></li><li><a href="#" class="hover:text-caramel-400">Privacy</a></li></ul></div>
+</div>
+<div class="border-t border-cream-800 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="text-xs">&copy; 2025 Vejoin. All rights reserved.</p>
+<div class="flex gap-4">
+<a href="#" class="w-9 h-9 rounded-full bg-cream-800 flex items-center justify-center hover:bg-caramel-500 transition-colors"><i class="fab fa-twitter text-sm"></i></a>
+<a href="#" class="w-9 h-9 rounded-full bg-cream-800 flex items-center justify-center hover:bg-caramel-500 transition-colors"><i class="fab fa-instagram text-sm"></i></a>
+<a href="#" class="w-9 h-9 rounded-full bg-cream-800 flex items-center justify-center hover:bg-caramel-500 transition-colors"><i class="fab fa-facebook-f text-sm"></i></a>
+</div>
+</div>
+</div>
+</footer>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav md:hidden">
+<div class="flex justify-around items-center">
+<button onclick="go('home')" class="flex flex-col items-center gap-0.5 py-1 px-3 text-caramel-500 mob-nav" data-m="home"><i class="fas fa-home text-lg"></i><span class="text-[10px] font-medium">Home</span></button>
+<button onclick="go('categories')" class="flex flex-col items-center gap-0.5 py-1 px-3 text-cream-800 mob-nav" data-m="categories"><i class="fas fa-th-large text-lg"></i><span class="text-[10px] font-medium">Categories</span></button>
+<button onclick="openCart()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-cream-800 relative"><i class="fas fa-shopping-bag text-lg"></i><span class="text-[10px] font-medium">Cart</span><span id="mobCartBadge" class="absolute -top-0.5 right-0 w-4 h-4 rounded-full bg-terracotta-500 text-white text-[8px] font-bold flex items-center justify-center hidden">0</span></button>
+<button onclick="go('rider')" class="flex flex-col items-center gap-0.5 py-1 px-3 text-cream-800 mob-nav" data-m="rider"><i class="fas fa-motorcycle text-lg"></i><span class="text-[10px] font-medium">Riders</span></button>
+<button onclick="go('profile')" class="flex flex-col items-center gap-0.5 py-1 px-3 text-cream-800 mob-nav" data-m="profile"><i class="fas fa-user text-lg"></i><span class="text-[10px] font-medium">Profile</span></button>
+</div>
+</nav>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SUPABASE — Replace these with your real credentials.
+   Get them at https://supabase.com/dashboard → Settings → API
+   ═══════════════════════════════════════════════════════════════ */
+const SB_URL='https://YOUR_PROJECT.supabase.co';
+const SB_KEY='YOUR_ANON_KEY_HERE';
+let sb=null,sbOn=false;
+try{if(SB_URL!=='https://YOUR_PROJECT.supabase.co'&&SB_KEY!=='YOUR_ANON_KEY_HERE'){sb=window.supabase.createClient(SB_URL,SB_KEY);sbOn=true;console.log('[Vejoin] Supabase connected')}}catch(e){console.warn('[Vejoin] Supabase offline, using local data')}
+
+/*
+  ═══════════════════════════════════════════════════════
+  ALL SUPABASE API ENDPOINTS USED IN THIS APP:
+  ═══════════════════════════════════════════════════════
+  AUTH:
+    sb.auth.signUp({ email, password, options:{ data:{ name } } })
+    sb.auth.signInWithPassword({ email, password })
+    sb.auth.signOut()
+    sb.auth.getSession()
+    sb.auth.onAuthStateChange(cb)
+
+  PRODUCTS (table: products):
+    sb.from('products').select('*')
+    sb.from('products').select('*').eq('category', cat)
+    sb.from('products').select('*').ilike('title','%q%')
+    sb.from('products').insert([{ ... }])
+    sb.from('products').select('*').order('created_at',{ascending:false}).limit(10)
+
+  CATEGORIES (table: categories):
+    sb.from('categories').select('*')
+
+  CART (table: cart):
+    sb.from('cart').select('*,products(*)').eq('user_id',uid)
+    sb.from('cart').insert([{ user_id, product_id, quantity }])
+    sb.from('cart').delete().eq('id',cartItemId)
+    sb.from('cart').update({ quantity }).eq('id',cartItemId)
+
+  ORDERS (table: orders):
+    sb.from('orders').insert([{ ... }])
+    sb.from('orders').select('*').eq('user_id',uid)
+    sb.from('orders').update({ status }).eq('id',orderId)
+
+  ORDER_ITEMS (table: order_items):
+    sb.from('order_items').insert([{ order_id, product_id, qty, price }])
+
+  RIDERS (table: riders):
+    sb.from('riders').insert([{ ... }])
+    sb.from('riders').select('*').eq('user_id',uid)
+
+  REVIEWS (table: reviews):
+    sb.from('reviews').select('*').eq('product_id',pid)
+    sb.from('reviews').insert([{ ... }])
+
+  PROFILES (table: profiles):
+    sb.from('profiles').upsert({ id:uid, name, phone, address })
+    sb.from('profiles').select('*').eq('id',uid).single()
+
+  STORAGE:
+    sb.storage.from('product-images').upload(path, file)
+    sb.storage.from('product-images').getPublicUrl(path)
+
+  ═══════════════════════════════════════════════════════
+  TOOLS & LIBRARIES USED:
+  1. Tailwind CSS v3          — Utility CSS framework
+  2. Supabase JS SDK v2       — Auth, Database, Storage
+  3. Font Awesome 6.5         — Icons
+  4. Google Fonts             — Playfair Display + DM Sans
+  5. Vanilla JavaScript ES6+  — All logic
+  6. CSS Custom Properties    — Design tokens
+  7. CSS Animations           — Micro-interactions
+  8. LocalStorage             — Client persistence
+  9. FileReader API           — Image previews
+  ═══════════════════════════════════════════════════════
+*/
+
+// ─── DATA ───
+const CATS=[
+{id:1,name:'Electronics',icon:'fas fa-laptop',color:'#C47D4E',count:12400},
+{id:2,name:'Fashion',icon:'fas fa-tshirt',color:'#C0544F',count:18900},
+{id:3,name:'Home & Garden',icon:'fas fa-couch',color:'#5B8C5A',count:8700},
+{id:4,name:'Sports',icon:'fas fa-futbol',color:'#D4A24E',count:5300},
+{id:5,name:'Books',icon:'fas fa-book',color:'#7A6558',count:15200},
+{id:6,name:'Automotive',icon:'fas fa-car',color:'#A8623A',count:3400},
+{id:7,name:'Health & Beauty',icon:'fas fa-heart',color:'#C0544F',count:9800},
+{id:8,name:'Toys & Games',icon:'fas fa-puzzle-piece',color:'#D4A24E',count:6100},
+{id:9,name:'Jewelry',icon:'fas fa-gem',color:'#C47D4E',count:4500},
+{id:10,name:'Music',icon:'fas fa-music',color:'#5B8C5A',count:3200},
+{id:11,name:'Art & Crafts',icon:'fas fa-palette',color:'#A8623A',count:2800},
+{id:12,name:'Pets',icon:'fas fa-paw',color:'#7A6558',count:4100}
+];
+
+const PRODS=[
+{id:1,title:'Wireless Noise-Cancelling Headphones',price:89.99,orig:149.99,cat:'electronics',cond:'New',img:'https://picsum.photos/seed/vj1/400/400.jpg',rate:4.8,rev:342,seller:'AudioHub',flash:true},
+{id:2,title:'Premium Leather Crossbody Bag',price:54.99,orig:79.99,cat:'fashion',cond:'New',img:'https://picsum.photos/seed/vj2/400/400.jpg',rate:4.6,rev:187,seller:'BagCraft',flash:true},
+{id:3,title:'Smart Watch Fitness Tracker Pro',price:129.99,orig:199.99,cat:'electronics',cond:'New',img:'https://picsum.photos/seed/vj3/400/400.jpg',rate:4.7,rev:521,seller:'TechWear',flash:true},
+{id:4,title:'Organic Cotton Throw Blanket',price:39.99,orig:59.99,cat:'home',cond:'New',img:'https://picsum.photos/seed/vj4/400/400.jpg',rate:4.9,rev:98,seller:'CozyNest',flash:true},
+{id:5,title:'Running Shoes Ultra Comfort',price:74.99,orig:119.99,cat:'sports',cond:'New',img:'https://picsum.photos/seed/vj5/400/400.jpg',rate:4.5,rev:267,seller:'RunFree',flash:true},
+{id:6,title:'Vintage Denim Jacket',price:45,orig:null,cat:'fashion',cond:'Good',img:'https://picsum.photos/seed/vj6/400/400.jpg',rate:4.3,rev:64,seller:'RetroStyle'},
+{id:7,title:'Portable Bluetooth Speaker',price:34.99,orig:49.99,cat:'electronics',cond:'New',img:'https://picsum.photos/seed/vj7/400/400.jpg',rate:4.4,rev:412,seller:'SoundWave'},
+{id:8,title:'Ceramic Plant Pot Set 3-Pack',price:28.99,orig:null,cat:'home',cond:'New',img:'https://picsum.photos/seed/vj8/400/400.jpg',rate:4.7,rev:156,seller:'GreenHome'},
+{id:9,title:'Mystery Novel Collection Bestsellers',price:19.99,orig:34.99,cat:'books',cond:'New',img:'https://picsum.photos/seed/vj9/400/400.jpg',rate:4.8,rev:89,seller:'BookHaven'},
+{id:10,title:'Yoga Mat Premium Non-Slip',price:32.99,orig:44.99,cat:'sports',cond:'New',img:'https://picsum.photos/seed/vj10/400/400.jpg',rate:4.6,rev:203,seller:'ZenFit'},
+{id:11,title:'Mechanical Keyboard RGB Backlit',price:67.99,orig:89.99,cat:'electronics',cond:'New',img:'https://picsum.photos/seed/vj11/400/400.jpg',rate:4.7,rev:678,seller:'KeyCraft'},
+{id:12,title:'Silk Scarf Floral Pattern',price:22.99,orig:null,cat:'fashion',cond:'New',img:'https://picsum.photos/seed/vj12/400/400.jpg',rate:4.4,rev:91,seller:'SilkRoad'},
+{id:13,title:'LED Desk Lamp Adjustable Arm',price:41.99,orig:59.99,cat:'home',cond:'New',img:'https://picsum.photos/seed/vj13/400/400.jpg',rate:4.5,rev:324,seller:'BrightSpace'},
+{id:14,title:'Wireless Charging Pad Fast',price:18.99,orig:29.99,cat:'electronics',cond:'New',img:'https://picsum.photos/seed/vj14/400/400.jpg',rate:4.3,rev:547,seller:'ChargeUp'},
+{id:15,title:'Handmade Ceramic Mug Set',price:26.99,orig:null,cat:'home',cond:'New',img:'https://picsum.photos/seed/vj15/400/400.jpg',rate:4.9,rev:112,seller:'MugLife'},
+{id:16,title:'Polarized UV400 Sunglasses',price:15.99,orig:24.99,cat:'fashion',cond:'New',img:'https://picsum.photos/seed/vj16/400/400.jpg',rate:4.2,rev:389,seller:'ShadeWorks'},
+{id:17,title:'Resistance Bands Set 5-Piece',price:14.99,orig:22.99,cat:'sports',cond:'New',img:'https://picsum.photos/seed/vj17/400/400.jpg',rate:4.6,rev:178,seller:'FlexBand'},
+{id:18,title:'Stainless Steel Water Bottle',price:19.99,orig:null,cat:'sports',cond:'New',img:'https://picsum.photos/seed/vj18/400/400.jpg',rate:4.8,rev:445,seller:'HydroMax'}
+];
+
+const ORDERS=[
+{id:'VJ-10001',date:'2025-01-10',status:'delivered',total:124.98,items:[{t:'Wireless Headphones',q:1,p:89.99},{t:'LED Desk Lamp',q:1,p:41.99}],rider:'Marcus T.'},
+{id:'VJ-10002',date:'2025-01-12',status:'shipping',total:54.99,items:[{t:'Leather Crossbody Bag',q:1,p:54.99}],rider:'Sarah K.'},
+{id:'VJ-10003',date:'2025-01-14',status:'pending',total:142.98,items:[{t:'Smart Watch Pro',q:1,p:129.99},{t:'Silk Scarf',q:1,p:22.99}],rider:'Unassigned'}
+];
+
+const DELIVS=[
+{id:'D-001',from:'123 Market St',to:'456 Oak Ave',cust:'Emily R.',status:'in-transit',earn:12.50,time:'12 min ago'},
+{id:'D-002',from:'789 Pine Rd',to:'321 Elm Blvd',cust:'James W.',status:'picked-up',earn:8.75,time:'25 min ago'},
+{id:'D-003',from:'555 Cedar Ln',to:'888 Birch Dr',cust:'Sophie L.',status:'delivered',earn:15,time:'1 hr ago'}
+];
+
+const EARN=[{d:'Mon',a:145},{d:'Tue',a:178},{d:'Wed',a:132},{d:'Thu',a:187},{d:'Fri',a:165},{d:'Sat',a:0},{d:'Sun',a:0}];
+const PAYOUTS=[{date:'Jan 10, 2025',amt:'$842.00',m:'Bank Transfer',s:'Completed'},{date:'Jan 3, 2025',amt:'$756.50',m:'Bank Transfer',s:'Completed'},{date:'Dec 27, 2024',amt:'$691.25',m:'Bank Transfer',s:'Completed'}];
+
+// ─── STATE ───
+let user=null, cart=[], curPage='home', delFee=4.99, dealSec=20538, dealTimer=null;
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded',()=>{
+  cart=JSON.parse(localStorage.getItem('vj_cart')||'[]');
+  user=JSON.parse(localStorage.getItem('vj_user')||'null');
+  updateAuth();updateCartBadge();renderPage();
+  document.addEventListener('click',e=>{const d=document.getElementById('profDrop');if(d&&!d.parentElement.contains(e.target))d.classList.add('hidden')});
+});
+
+// ─── TOAST ───
+function toast(msg,type='info'){
+  const c={success:'#5B8C5A',error:'#C0544F',info:'#C47D4E',warning:'#D4A24E'};
+  const ic={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle',warning:'fa-exclamation-triangle'};
+  const el=document.createElement('div');el.className='toast';el.style.background=c[type];
+  el.innerHTML=`<i class="fas ${ic[type]} mr-2"></i>${msg}`;
+  document.getElementById('toastContainer').appendChild(el);setTimeout(()=>el.remove(),3200);
+}
+
+// ─── NAVIGATION ───
+function go(page){
+  curPage=page;window.scrollTo({top:0,behavior:'smooth'});renderPage();
+  document.querySelectorAll('.nav-link').forEach(l=>{l.classList.toggle('active',l.dataset.nav===page)});
+  document.querySelectorAll('.mob-nav').forEach(b=>{b.classList.toggle('text-caramel-500',b.dataset.m===page);b.classList.toggle('text-cream-800',b.dataset.m!==page)});
+  document.getElementById('mobMenu').classList.add('hidden');
+}
+
+// ─── AUTH ───
+function openAuth(mode){
+  document.getElementById('authModal').classList.add('active');
+  document.getElementById('loginForm').classList.toggle('hidden',mode!=='login');
+  document.getElementById('regForm').classList.toggle('hidden',mode!=='register');
+  document.getElementById('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
+  document.getElementById('loginErr').classList.add('hidden');
+  document.getElementById('regErr').classList.add('hidden');
+}
+function closeAuth(){document.getElementById('authModal').classList.remove('active')}
+
+async function doLogin(e){
+  e.preventDefault();const em=document.getElementById('loginEmail').value,pw=document.getElementById('loginPass').value,errEl=document.getElementById('loginErr');
+  errEl.classList.add('hidden');
+  if(sbOn){
+    const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error){errEl.textContent=error.message;errEl.classList.remove('hidden');return}
+    const{data:prof}=await sb.from('profiles').select('*').eq('id',data.user.id).single();
+    user={...data.user,...(prof||{})};
+  }else{
+    if(!em.includes('@')){errEl.textContent='Enter a valid email';errEl.classList.remove('hidden');return}
+    if(pw.length<3){errEl.textContent='Password too short';errEl.classList.remove('hidden');return}
+    user={id:'loc_'+Date.now(),email:em,name:em.split('@')[0]};
+  }
+  localStorage.setItem('vj_user',JSON.stringify(user));updateAuth();closeAuth();toast('Welcome back!','success');renderPage();
+}
+
+async function doRegister(e){
+  e.preventDefault();const nm=document.getElementById('regName').value,em=document.getElementById('regEmail').value,pw=document.getElementById('regPass').value,cf=document.getElementById('regConf').value,errEl=document.getElementById('regErr');
+  errEl.classList.add('hidden');
+  if(pw!==cf){errEl.textContent='Passwords do not match';errEl.classList.remove('hidden');return}
+  if(pw.length<6){errEl.textContent='Password must be 6+ characters';errEl.classList.remove('hidden');return}
+  if(sbOn){
+    const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm}}});
+    if(error){errEl.textContent=error.message;errEl.classList.remove('hidden');return}
+    await sb.from('profiles').upsert({id:data.user.id,name:nm,email:em});
+    user={...data.user,name:nm};
+  }else{
+    user={id:'loc_'+Date.now(),email:em,name:nm};
+  }
+  localStorage.setItem('vj_user',JSON.stringify(user));updateAuth();closeAuth();toast('Account created!','success');renderPage();
+}
+
+function signOut(){
+  if(sbOn)sb.auth.signOut();
+  user=null;localStorage.removeItem('vj_user');updateAuth();toast('Signed out','info');go('home');
+}
+
+function updateAuth(){
+  const a=document.getElementById('authBtn'),p=document.getElementById('profBtn');
+  if(user){
+    a.classList.add('hidden');p.classList.remove('hidden');
+    const n=user.name||user.user_metadata?.name||user.email?.split('@')[0]||'User';
+    document.getElementById('avInit').textContent=n.charAt(0).toUpperCase();
+    document.getElementById('avName').textContent=n;
+  }else{a.classList.remove('hidden');p.classList.add('hidden')}
+}
+
+// ─── CART ───
+function addCart(id,silent){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  const ex=cart.find(c=>c.id===id);if(ex)ex.qty++;else cart.push({...p,qty:1});
+  localStorage.setItem('vj_cart',JSON.stringify(cart));updateCartBadge();
+  if(!silent)toast(p.title.substring(0,25)+'... added to cart','success');
+}
+function rmCart(id){cart=cart.filter(c=>c.id!==id);localStorage.setItem('vj_cart',JSON.stringify(cart));updateCartBadge();renderCartItems()}
+function updCartQty(id,d){const it=cart.find(c=>c.id===id);if(!it)return;it.qty+=d;if(it.qty<1){rmCart(id);return}localStorage.setItem('vj_cart',JSON.stringify(cart));updateCartBadge();renderCartItems()}
+function updateCartBadge(){const n=cart.reduce((s,c)=>s+c.qty,0);const b=document.getElementById('cartBadge'),m=document.getElementById('mobCartBadge');if(n>0){b.classList.remove('hidden');b.textContent=n;if(m){m.classList.remove('hidden');m.textContent=n}}else{b.classList.add('hidden');if(m)m.classList.add('hidden')}}
+function openCart(){renderCartItems();document.getElementById('cartSB').classList.add('open');document.getElementById('cartOv').classList.add('open')}
+function closeCart(){document.getElementById('cartSB').classList.remove('open');document.getElementById('cartOv').classList.remove('open')}
+
+function renderCartItems(){
+  const ci=document.getElementById('cartItems'),ce=document.getElementById('cartEmpty'),cf=document.getElementById('cartFoot');
+  if(!cart.length){ci.innerHTML='';ce.classList.remove('hidden');cf.classList.add('hidden');return}
+  ce.classList.add('hidden');cf.classList.remove('hidden');
+  ci.innerHTML=cart.map(c=>`
+    <div class="flex gap-3 p-3 rounded-xl bg-cream-50">
+      <img src="${c.img}" class="w-16 h-16 rounded-lg object-cover shrink-0" alt="">
+      <div class="flex-1 min-w-0">
+        <h4 class="text-sm font-medium text-cream-900 truncate">${c.title}</h4>
+        <p class="text-sm font-display font-bold text-caramel-500 mt-0.5">$${c.price.toFixed(2)}</p>
+        <div class="flex items-center justify-between mt-1.5">
+          <div class="flex items-center border border-cream-400 rounded-md bg-white">
+            <button onclick="updCartQty(${c.id},-1)" class="w-7 h-7 flex items-center justify-center text-cream-800 hover:bg-cream-100 text-xs"><i class="fas fa-minus"></i></button>
+            <span class="w-7 h-7 flex items-center justify-center text-xs font-semibold text-cream-900 border-x border-cream-400">${c.qty}</span>
+            <button onclick="updCartQty(${c.id},1)" class="w-7 h-7 flex items-center justify-center text-cream-800 hover:bg-cream-100 text-xs"><i class="fas fa-plus"></i></button>
+          </div>
+          <button onclick="rmCart(${c.id})" class="text-cream-500 hover:text-terracotta-500"><i class="fas fa-trash-alt text-xs"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+  const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cSub').textContent='$'+sub.toFixed(2);
+  document.getElementById('cDel').textContent='$'+delFee.toFixed(2);
+  document.getElementById('cTot').textContent='$'+(sub+delFee).toFixed(2);
+}
+
+function doCheckout(){
+  if(!user){closeCart();openAuth('login');toast('Sign in to checkout','warning');return}
+  if(!cart.length)return;closeCart();
+  const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('coItems').textContent=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('coSub').textContent='$'+sub.toFixed(2);
+  updCO();document.getElementById('coModal').classList.add('active');
+}
+function updCO(){
+  const fee=parseFloat(document.querySelector('input[name=spd]:checked')?.value||4.99);delFee=fee;
+  const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('coDel').textContent='$'+fee.toFixed(2);
+  document.getElementById('coTot').textContent='$'+(sub+fee).toFixed(2);
+}
+function placeOrder(e){
+  e.preventDefault();const sub=cart.reduce((s,c)=>s+c.price*c.qty,0),tot=sub+delFee,oid='VJ-'+(10004+Math.floor(Math.random()*1000));
+  if(sbOn){/* sb.from('orders').insert([...]); sb.from('order_items').insert([...]); sb.from('cart').delete().eq('user_id',user.id) */}
+  cart=[];localStorage.setItem('vj_cart','[]');updateCartBadge();
+  document.getElementById('coModal').classList.remove('active');
+  toast('Order '+oid+' placed! Rider will be assigned.','success');go('orders');
+}
+
+// ─── SEARCH ───
+function doSearch(){
+  const q=(document.getElementById('searchInput').value||document.getElementById('mobSearch').value||'').trim().toLowerCase();
+  if(!q){go('home');return}
+  curPage='search';renderPage(q);
+}
+
+// ─── PRODUCT CARD ───
+function pcard(p){
+  const disc=p.orig?Math.round((1-p.price/p.orig)*100):0;
+  const st=Array(5).fill(0).map((_,i)=>i<Math.floor(p.rate)?'<i class="fas fa-star text-gold-500 text-[10px]"></i>':'<i class="far fa-star text-cream-400 text-[10px]"></i>').join('');
+  return`<div class="product-card bg-white rounded-2xl border border-cream-300 overflow-hidden cursor-pointer" onclick="openProd(${p.id})">
+    <div class="relative img-zoom h-44 sm:h-48 bg-cream-100">
+      <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover" loading="lazy">
+      ${disc?`<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-terracotta-500 text-white text-[10px] font-bold">-${disc}%</span>`:''}
+      ${p.flash?`<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-gold-500 text-white text-[10px] font-bold"><i class="fas fa-bolt mr-0.5"></i>DEAL</span>`:''}
+      <button onclick="event.stopPropagation();toast('Added to wishlist','success')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center hover:bg-white shadow-sm"><i class="far fa-heart text-cream-900 text-sm"></i></button>
+    </div>
+    <div class="p-3">
+      <p class="text-[11px] text-cream-800 mb-0.5">${p.seller}</p>
+      <h3 class="text-sm font-medium text-cream-900 leading-snug mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.title}</h3>
+      <div class="flex items-center gap-1 mb-2">${st}<span class="text-[10px] text-cream-800 ml-1">(${p.rev})</span></div>
+      <div class="flex items-center justify-between">
+        <div><span class="font-display font-extrabold text-base text-caramel-500">$${p.price.toFixed(2)}</span>${p.orig?`<span class="text-xs text-cream-500 line-through ml-1">$${p.orig.toFixed(2)}</span>`:''}</div>
+        <button onclick="event.stopPropagation();addCart(${p.id})" class="w-8 h-8 rounded-lg bg-caramel-500 text-white flex items-center justify-center hover:bg-caramel-600 shadow-sm"><i class="fas fa-plus text-xs"></i></button>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[10px] text-cream-800"><i class="fas fa-motorcycle text-caramel-500"></i> Vejoin Delivery</div>
+    </div></div>`;
+}
+
+// ─── PRODUCT DETAIL ───
+function openProd(id){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  const disc=p.orig?Math.round((1-p.price/p.orig)*100):0;
+  const st=Array(5).fill(0).map((_,i)=>i<Math.floor(p.rate)?'<i class="fas fa-star text-gold-500"></i>':'<i class="far fa-star text-cream-400"></i>').join('');
+  document.getElementById('prodModalInner').innerHTML=`
+    <div class="grid md:grid-cols-2">
+      <div class="img-zoom bg-cream-100 h-72 md:h-full min-h-[300px]"><img src="${p.img}" class="w-full h-full object-cover rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none"></div>
+      <div class="p-6 md:p-8">
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-md bg-cream-200 text-cream-800 text-xs font-medium">${p.cond}</span>
+          <span class="px-2 py-0.5 rounded-md bg-cream-200 text-cream-800 text-xs font-medium capitalize">${p.cat}</span>
+          ${disc?`<span class="px-2 py-0.5 rounded-md bg-terracotta-500/10 text-terracotta-500 text-xs font-bold">-${disc}% OFF</span>`:''}
+        </div>
+        <h2 class="font-display font-extrabold text-xl md:text-2xl text-cream-900 mb-2 leading-tight">${p.title}</h2>
+        <p class="text-sm text-cream-800 mb-3">Sold by <span class="font-semibold text-caramel-500">${p.seller}</span></p>
+        <div class="flex items-center gap-2 mb-4"><div class="flex gap-0.5">${st}</div><span class="text-sm font-medium">${p.rate}</span><span class="text-sm text-cream-800">(${p.rev})</span></div>
+        <div class="flex items-baseline gap-3 mb-6"><span class="font-display font-black text-3xl text-caramel-500">$${p.price.toFixed(2)}</span>${p.orig?`<span class="text-lg text-cream-500 line-through">$${p.orig.toFixed(2)}</span>`:''}</div>
+        <div class="space-y-3 mb-6">
+          <div class="flex items-center gap-2 text-sm text-cream-800"><i class="fas fa-motorcycle text-caramel-500 w-5"></i>Delivered by Vejoin Rider</div>
+          <div class="flex items-center gap-2 text-sm text-cream-800"><i class="fas fa-shield-alt text-sage-500 w-5"></i>Buyer protection included</div>
+          <div class="flex items-center gap-2 text-sm text-cream-800"><i class="fas fa-undo text-gold-500 w-5"></i>30-day return policy</div>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-sm font-medium">Qty:</span>
+          <div class="flex items-center border border-cream-400 rounded-lg">
+            <button onclick="let e=document.getElementById('dQty');let v=parseInt(e.textContent)-1;if(v<1)v=1;e.textContent=v" class="w-9 h-9 flex items-center justify-center text-cream-800 hover:bg-cream-100"><i class="fas fa-minus text-xs"></i></button>
+            <span id="dQty" class="w-10 h-9 flex items-center justify-center text-sm font-semibold border-x border-cream-400">1</span>
+            <button onclick="let e=document.getElementById('dQty');let v=parseInt(e.textContent)+1;if(v>10)v=10;e.textContent=v" class="w-9 h-9 flex items-center justify-center text-cream-800 hover:bg-cream-100"><i class="fas fa-plus text-xs"></i></button>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="let q=parseInt(document.getElementById('dQty').textContent);for(let i=0;i<q;i++)addCart(${p.id},true);document.getElementById('prodModal').classList.remove('active');toast('Added '+q+' item(s) to cart','success')" class="flex-1 h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20"><i class="fas fa-shopping-bag mr-2"></i>Add to Cart</button>
+          <button onclick="toast('Added to wishlist','success')" class="w-12 h-12 rounded-xl border border-cream-400 flex items-center justify-center hover:border-caramel-500"><i class="far fa-heart text-cream-900"></i></button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('prodModal').classList.add('active');
+}
+
+// ─── DEAL TIMER ───
+function startDealTimer(){
+  if(dealTimer)clearInterval(dealTimer);
+  dealTimer=setInterval(()=>{
+    dealSec--;if(dealSec<0)dealSec=21600;
+    const h=Math.floor(dealSec/3600),m=Math.floor((dealSec%3600)/60),s=dealSec%60;
+    const el=document.getElementById('dealTimer');if(el)el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  },1000);
+}
+
+// ─── SELL FORM ───
+function handleSell(e){
+  e.preventDefault();if(!user){openAuth('login');toast('Sign in to sell','warning');return}
+  toast('Item listed successfully!','success');e.target.reset();
+  document.getElementById('imgPrev').innerHTML='';
+}
+
+// ─── RIDER APPLY ───
+function handleRiderApply(e){e.preventDefault();toast('Application submitted! We will contact you within 48 hours.','success');e.target.reset()}
+
+// ─── PROFILE UPDATE ───
+function handleProfUpdate(e){
+  e.preventDefault();const n=document.getElementById('profNameIn').value;
+  if(n&&user){user.name=n;localStorage.setItem('vj_user',JSON.stringify(user));updateAuth()}
+  toast('Profile updated!','success');
+}
+
+// ─── IMAGE PREVIEW ───
+function imgPrev(e){
+  const files=e.target.files,con=document.getElementById('imgPrev');if(!con)return;con.innerHTML='';
+  Array.from(files).slice(0,8).forEach(f=>{
+    const r=new FileReader();r.onload=ev=>{const d=document.createElement('div');d.className='relative';d.innerHTML=`<img src="${ev.target.result}" class="w-16 h-16 rounded-lg object-cover"><button type="button" onclick="this.parentElement.remove()" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-terracotta-500 text-white flex items-center justify-center text-[10px]"><i class="fas fa-times"></i></button>`;con.appendChild(d)};r.readAsDataURL(f);
+  });
+}
+
+// ─── ORDER FILTER ───
+function filtOrd(f){
+  document.querySelectorAll('.ord-tab').forEach(t=>t.classList.toggle('tab-active',t.dataset.ot===f));
+  renderOrders(f);
+}
+
+// ─── RIDER TAB ───
+function riderTab(t){
+  document.querySelectorAll('.r-tab').forEach(el=>el.classList.toggle('tab-active',el.dataset.rt===t));
+  document.querySelectorAll('.rc').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('rt-'+t).classList.remove('hidden');
+}
+
+// ═══════════════════════════════════════════════
+//  MAIN RENDER — builds each page into #app
+// ═══════════════════════════════════════════════
+function renderPage(searchQuery){
+  const app=document.getElementById('app');
+  if(dealTimer)clearInterval(dealTimer);
+
+  if(curPage==='home') app.innerHTML=pageHome();
+  else if(curPage==='categories') app.innerHTML=pageCategories();
+  else if(curPage==='rider') app.innerHTML=pageRider();
+  else if(curPage==='sell') app.innerHTML=pageSell();
+  else if(curPage==='orders') app.innerHTML=pageOrders();
+  else if(curPage==='profile') app.innerHTML=pageProfile();
+  else if(curPage==='search') app.innerHTML=pageSearch(searchQuery);
+  else app.innerHTML=pageHome();
+
+  startDealTimer();
+}
+
+// ─── HOME PAGE ───
+function pageHome(){
+  const flash=PRODS.filter(p=>p.flash),trend=PRODS.slice(0,10),rec=[...PRODS].sort(()=>Math.random()-.5).slice(0,6);
+  return`
+  <section class="relative overflow-hidden py-16 md:py-24 px-4">
+    <div class="blob w-72 h-72 bg-caramel-500" style="top:-50px;left:-50px"></div>
+    <div class="blob w-96 h-96 bg-gold-500" style="bottom:-80px;right:-80px;animation-delay:-4s"></div>
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-caramel-500/10 border border-caramel-500/20 text-caramel-600 text-xs font-semibold mb-6"><i class="fas fa-fire"></i>Trusted by 2M+ buyers and sellers</div>
+          <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl text-cream-900 leading-tight mb-5">Everything you need,<br><span class="text-caramel-500">delivered fast.</span></h1>
+          <p class="text-cream-800 text-lg mb-8 max-w-md leading-relaxed">Buy and sell with confidence. Our rider network gets your purchases to your door in record time.</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="go('categories')" class="h-12 px-8 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/25 hover:-translate-y-0.5 transition-all">Start Shopping</button>
+            <button onclick="go('sell')" class="h-12 px-8 rounded-full border-2 border-cream-400 text-cream-900 font-semibold hover:border-caramel-500 hover:text-caramel-500 hover:-translate-y-0.5 transition-all">List an Item</button>
+          </div>
+          <div class="flex items-center gap-6 mt-10 text-sm text-cream-800">
+            <div class="flex items-center gap-2"><i class="fas fa-shield-alt text-sage-500"></i>Buyer Protection</div>
+            <div class="flex items-center gap-2"><i class="fas fa-truck text-caramel-500"></i>Fast Delivery</div>
+            <div class="flex items-center gap-2"><i class="fas fa-undo text-gold-500"></i>Easy Returns</div>
+          </div>
+        </div>
+        <div class="relative hidden md:block">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-4"><div class="rounded-2xl overflow-hidden shadow-xl img-zoom h-48"><img src="https://picsum.photos/seed/vh1/400/300.jpg" class="w-full h-full object-cover" alt=""></div><div class="rounded-2xl overflow-hidden shadow-xl img-zoom h-64"><img src="https://picsum.photos/seed/vh2/400/400.jpg" class="w-full h-full object-cover" alt=""></div></div>
+            <div class="space-y-4 pt-8"><div class="rounded-2xl overflow-hidden shadow-xl img-zoom h-64"><img src="https://picsum.photos/seed/vh3/400/400.jpg" class="w-full h-full object-cover" alt=""></div><div class="rounded-2xl overflow-hidden shadow-xl img-zoom h-48"><img src="https://picsum.photos/seed/vh4/400/300.jpg" class="w-full h-full object-cover" alt=""></div></div>
+          </div>
+          <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-xl px-6 py-3 flex items-center gap-6 border border-cream-300">
+            <div class="text-center"><div class="font-display font-extrabold text-xl text-caramel-500">50K+</div><div class="text-xs text-cream-800">Products</div></div>
+            <div class="w-px h-8 bg-cream-300"></div>
+            <div class="text-center"><div class="font-display font-extrabold text-xl text-caramel-500">2K+</div><div class="text-xs text-cream-800">Riders</div></div>
+            <div class="w-px h-8 bg-cream-300"></div>
+            <div class="text-center"><div class="font-display font-extrabold text-xl text-caramel-500">4.9</div><div class="text-xs text-cream-800">Rating</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="py-8 px-4 border-y border-cream-300 bg-cream-50/50"><div class="max-w-7xl mx-auto"><div class="flex gap-4 overflow-x-auto pb-2">${CATS.map(c=>`<button onclick="go('cat:${c.name.toLowerCase().replace(/ & /g,'-')}')" class="flex flex-col items-center gap-2 min-w-[80px] py-3 px-2 rounded-xl hover:bg-cream-200 transition-colors group"><div class="w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110" style="background:${c.color}15"><i class="${c.icon} text-lg" style="color:${c.color}"></i></div><span class="text-xs font-medium text-cream-900 whitespace-nowrap">${c.name}</span></button>`).join('')}</div></div></section>
+  <section class="py-12 px-4"><div class="max-w-7xl mx-auto"><div class="flex items-center justify-between mb-8"><div><div class="flex items-center gap-2 mb-1"><i class="fas fa-bolt text-gold-500"></i><h2 class="font-display font-extrabold text-2xl text-cream-900">Flash Deals</h2></div><p class="text-cream-800 text-sm">Ends in <span class="font-semibold text-terracotta-500" id="dealTimer" style="font-variant-numeric:tabular-nums">05:42:18</span></p></div><button onclick="go('categories')" class="text-sm font-semibold text-caramel-500 hover:text-caramel-600">View All <i class="fas fa-arrow-right ml-1"></i></button></div><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${flash.map(pcard).join('')}</div></div></section>
+  <section class="py-12 px-4 bg-cream-50/50"><div class="max-w-7xl mx-auto"><h2 class="font-display font-extrabold text-2xl text-cream-900 mb-8">Trending Now</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${trend.map(pcard).join('')}</div></div></section>
+  <section class="py-12 px-4"><div class="max-w-7xl mx-auto"><div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-cream-900 via-cream-800 to-caramel-700 p-8 md:p-12"><div class="blob w-64 h-64 bg-caramel-500" style="top:-30px;right:-30px;opacity:.2"></div><div class="relative z-10 grid md:grid-cols-2 gap-8 items-center"><div><h2 class="font-display font-extrabold text-3xl md:text-4xl text-white mb-4">Become a Vejoin Rider</h2><p class="text-cream-400 text-lg mb-6">Earn on your schedule. Pick up and deliver packages across the city.</p><div class="flex flex-wrap gap-4 mb-6"><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-dollar-sign text-gold-500"></i>Earn up to $25/hr</div><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-clock text-gold-500"></i>Set your hours</div><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-wallet text-gold-500"></i>Weekly payouts</div></div><button onclick="go('rider')" class="h-12 px-8 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg">Apply Now <i class="fas fa-arrow-right ml-2"></i></button></div><div class="hidden md:flex justify-center"><div class="rider-map w-full h-64 rounded-2xl flex items-center justify-center relative"><div class="rider-dot"></div><div class="rider-dot" style="animation-delay:-3s;background:var(--success)"></div><div class="rider-dot" style="animation-delay:-6s;background:var(--warning)"></div><div class="relative z-10 bg-white/90 rounded-xl px-6 py-4 shadow-lg text-center"><i class="fas fa-motorcycle text-3xl text-caramel-500 mb-2"></i><div class="font-semibold text-cream-900 text-sm">Active Riders</div><div class="font-display font-extrabold text-2xl text-caramel-500">2,847</div></div></div></div></div></div></div></section>
+  <section class="py-12 px-4 bg-cream-50/50"><div class="max-w-7xl mx-auto"><h2 class="font-display font-extrabold text-2xl text-cream-900 mb-8">Recommended For You</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">${rec.map(pcard).join('')}</div></div></section>
+  <section class="py-16 px-4"><div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">${[{i:'fa-shield-alt',c:'caramel',t:'Secure Payments',d:'256-bit encryption'},{i:'fa-undo',c:'sage',t:'Easy Returns',d:'30-day guarantee'},{i:'fa-headset',c:'gold',t:'24/7 Support',d:'Always here'},{i:'fa-truck',c:'terracotta',t:'Fast Delivery',d:'Same-day option'}].map(x=>`<div><div class="w-14 h-14 rounded-2xl bg-${x.c}-500/10 flex items-center justify-center mx-auto mb-3"><i class="fas ${x.i} text-xl text-${x.c}-500"></i></div><div class="font-semibold text-cream-900 mb-1">${x.t}</div><div class="text-sm text-cream-800">${x.d}</div></div>`).join('')}</div></section>`;
+}
+
+// ─── CATEGORIES PAGE ───
+function pageCategories(catFilter){
+  let selCat=catFilter||null;
+  if(curPage.startsWith('cat:')) selCat=curPage.replace('cat:','');
+  const catName=selCat?selCat.replace(/-/g,' & ').replace(/\b\w/g,c=>c.toUpperCase()):null;
+  const filtered=selCat?PRODS.filter(p=>p.cat===selCat.split('-')[0]):PRODS;
+  return`<section class="py-10 px-4"><div class="max-w-7xl mx-auto">
+    <h1 class="font-display font-extrabold text-3xl text-cream-900 mb-2">${catName||'All Categories'}</h1>
+    <p class="text-cream-800 mb-8">${catName?'Browse '+catName:'Browse through our extensive catalog'}</p>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-10">${CATS.map(c=>`<button onclick="go('cat:${c.name.toLowerCase().replace(/ & /g,'-')}')" class="bg-white rounded-2xl border ${selCat===c.name.toLowerCase().replace(/ & /g,'-')?'border-caramel-500 shadow-lg':'border-cream-300'} p-5 text-center hover:border-caramel-500 hover:shadow-lg transition-all group"><div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110" style="background:${c.color}15"><i class="${c.icon} text-xl" style="color:${c.color}"></i></div><h3 class="font-semibold text-sm text-cream-900 mb-0.5">${c.name}</h3><p class="text-xs text-cream-800">${c.count.toLocaleString()} items</p></button>`).join('')}</div>
+    <h2 class="font-display font-extrabold text-2xl text-cream-900 mb-6">${catName||'All Products'}</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${filtered.length?filtered.map(pcard).join(''):'<div class="col-span-full text-center py-16"><i class="fas fa-search text-4xl text-cream-400 mb-3"></i><p class="text-cream-800 font-medium">No products in this category yet</p></div>'}</div>
+  </div></section>`;
+}
+
+// ─── RIDER PAGE ───
+function pageRider(){
+  const stB={in:'bg-caramel-500/10 text-caramel-600',picked:'bg-gold-500/10 text-gold-600',delivered:'bg-sage-500/10 text-sage-600'};
+  const stL={in:'In Transit',picked:'Picked Up',delivered:'Delivered'};
+  const active=DELIVS.filter(d=>d.status!=='delivered');
+  const maxE=Math.max(...EARN.map(e=>e.a));
+  return`<section class="py-10 px-4"><div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12"><h1 class="font-display font-extrabold text-3xl md:text-4xl text-cream-900 mb-3">Rider Dashboard</h1><p class="text-cream-800 text-lg max-w-lg mx-auto">Manage deliveries, track earnings, and stay connected.</p></div>
+    <div class="flex gap-1 border-b border-cream-300 mb-8 overflow-x-auto">
+      <button onclick="riderTab('overview')" class="r-tab tab-active px-5 py-3 text-sm font-medium text-cream-800 whitespace-nowrap" data-rt="overview">Overview</button>
+      <button onclick="riderTab('deliveries')" class="r-tab px-5 py-3 text-sm font-medium text-cream-800 whitespace-nowrap" data-rt="deliveries">Active Deliveries</button>
+      <button onclick="riderTab('earnings')" class="r-tab px-5 py-3 text-sm font-medium text-cream-800 whitespace-nowrap" data-rt="earnings">Earnings</button>
+      <button onclick="riderTab('apply')" class="r-tab px-5 py-3 text-sm font-medium text-cream-800 whitespace-nowrap" data-rt="apply">Apply</button>
+    </div>
+    <div id="rt-overview" class="rc">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Today's Deliveries</div><div class="font-display font-extrabold text-2xl text-cream-900">12</div><div class="text-xs text-sage-500 mt-1"><i class="fas fa-arrow-up"></i> +3</div></div>
+        <div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Today's Earnings</div><div class="font-display font-extrabold text-2xl text-caramel-500">$187</div><div class="text-xs text-sage-500 mt-1"><i class="fas fa-arrow-up"></i> +$24</div></div>
+        <div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Rating</div><div class="font-display font-extrabold text-2xl text-cream-900">4.9</div><div class="text-xs text-gold-500 mt-1"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div></div>
+        <div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Weekly Total</div><div class="font-display font-extrabold text-2xl text-cream-900">$842</div><div class="text-xs text-cream-800 mt-1">5 of 7 days</div></div>
+      </div>
+      <div class="rider-map rounded-2xl h-72 md:h-96 mb-8 relative">
+        <div class="rider-dot"></div><div class="rider-dot" style="animation-delay:-4s;background:var(--success)"></div><div class="rider-dot" style="animation-delay:-7s;background:var(--warning)"></div>
+        <div class="absolute top-4 left-4 bg-white/90 rounded-xl px-4 py-3 shadow-lg z-10"><div class="text-xs text-cream-800 mb-1">Active Zone</div><div class="font-semibold text-cream-900">Downtown District</div></div>
+        <div class="absolute bottom-4 right-4 bg-white/90 rounded-xl px-4 py-3 shadow-lg z-10"><div class="text-xs text-cream-800 mb-1">Pending Pickups</div><div class="font-display font-extrabold text-xl text-terracotta-500">5</div></div>
+      </div>
+      <h3 class="font-display font-bold text-lg text-cream-900 mb-4">Recent Deliveries</h3>
+      <div class="space-y-3">${DELIVS.map(d=>`<div class="bg-white rounded-xl border border-cream-300 p-4 flex items-center justify-between"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl bg-cream-100 flex items-center justify-center"><i class="fas fa-box text-caramel-500"></i></div><div><div class="font-medium text-sm text-cream-900">${d.cust}</div><div class="text-xs text-cream-800">${d.from} → ${d.to}</div></div></div><div class="text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${stB[d.status==='picked-up'?'picked':d.status]}">${stL[d.status==='picked-up'?'picked':d.status]}</span><div class="text-xs text-cream-800 mt-1">${d.time}</div></div></div>`).join('')}</div>
+    </div>
+    <div id="rt-deliveries" class="rc hidden">
+      ${active.length?active.map(d=>`<div class="bg-white rounded-2xl border border-cream-300 p-5 mb-4"><div class="flex items-center justify-between mb-4"><span class="font-semibold text-cream-900">${d.id}</span><span class="px-3 py-1 rounded-full text-xs font-medium ${stB[d.status==='picked-up'?'picked':d.status]}">${stL[d.status==='picked-up'?'picked':d.status]}</span></div><div class="grid sm:grid-cols-2 gap-4 mb-4"><div class="bg-cream-50 rounded-xl p-3"><div class="text-[10px] text-cream-800 uppercase font-semibold mb-1">Pickup</div><div class="text-sm font-medium text-cream-900"><i class="fas fa-map-marker-alt text-caramel-500 mr-1"></i>${d.from}</div></div><div class="bg-cream-50 rounded-xl p-3"><div class="text-[10px] text-cream-800 uppercase font-semibold mb-1">Dropoff</div><div class="text-sm font-medium text-cream-900"><i class="fas fa-flag-checkered text-sage-500 mr-1"></i>${d.to}</div></div></div><div class="flex items-center justify-between"><div class="text-sm text-cream-800"><i class="fas fa-user mr-1"></i>${d.cust}</div><div class="flex items-center gap-3"><span class="font-display font-bold text-caramel-500">$${d.earn.toFixed(2)}</span>${d.status==='picked-up'?`<button onclick="toast('Delivery started!','success')" class="h-9 px-4 rounded-lg bg-sage-500 text-white text-sm font-medium hover:bg-sage-600">Start</button>`:''}${d.status==='in-transit'?`<button onclick="toast('Marked as delivered!','success')" class="h-9 px-4 rounded-lg bg-sage-500 text-white text-sm font-medium hover:bg-sage-600">Complete</button>`:''}</div></div></div>`).join(''):'<div class="text-center py-16"><i class="fas fa-check-circle text-4xl text-sage-500 mb-3"></i><p class="text-cream-800 font-medium">All caught up!</p></div>'}
+    </div>
+    <div id="rt-earnings" class="rc hidden">
+      <div class="bg-white rounded-2xl p-6 border border-cream-300 mb-6"><h3 class="font-display font-bold text-lg text-cream-900 mb-4">This Week</h3><div class="grid grid-cols-7 gap-2">${EARN.map(e=>`<div class="text-center"><div class="h-32 flex items-end justify-center mb-2"><div class="w-full max-w-[32px] rounded-lg" style="height:${Math.max(e.a/maxE*100,4)}%;background:${e.a>0?'var(--accent)':'var(--border)'}"></div></div><div class="text-[10px] text-cream-800 font-medium">${e.d}</div><div class="text-xs font-semibold text-cream-900">$${e.a}</div></div>`).join('')}</div></div>
+      <div class="bg-white rounded-2xl p-6 border border-cream-300"><h3 class="font-display font-bold text-lg text-cream-900 mb-4">Payout History</h3>${PAYOUTS.map(p=>`<div class="flex items-center justify-between py-3 border-b border-cream-200 last:border-0"><div><div class="font-medium text-sm text-cream-900">${p.amt}</div><div class="text-xs text-cream-800">${p.date} · ${p.m}</div></div><span class="px-3 py-1 rounded-full text-xs font-medium bg-sage-500/10 text-sage-600">${p.s}</span></div>`).join('')}</div>
+    </div>
+    <div id="rt-apply" class="rc hidden">
+      <div class="max-w-2xl mx-auto"><div class="bg-white rounded-2xl p-8 border border-cream-300">
+        <div class="text-center mb-8"><div class="w-16 h-16 rounded-2xl bg-caramel-500/10 flex items-center justify-center mx-auto mb-4"><i class="fas fa-motorcycle text-2xl text-caramel-500"></i></div><h3 class="font-display font-bold text-xl text-cream-900 mb-2">Join the Vejoin Rider Network</h3><p class="text-cream-800 text-sm">Complete the form and we'll get you started within 48 hours.</p></div>
+        <form onsubmit="handleRiderApply(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-cream-900 mb-1">Full Name</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="John Doe"></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Phone</label><input type="tel" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="+1 (555) 000-0000"></div></div>
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label><input type="email" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="you@example.com"></div>
+          <div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-cream-900 mb-1">City</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="New York"></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Vehicle</label><select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>Motorcycle</option><option>Bicycle</option><option>Car</option><option>Scooter</option></select></div></div>
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">ID Number</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Driver's license or national ID"></div>
+          <button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Submit Application</button>
+        </form>
+      </div></div>
+    </div>
+  </div></section>`;
+}
+
+// ─── SELL PAGE ───
+function pageSell(){
+  return`<section class="py-10 px-4"><div class="max-w-3xl mx-auto">
+    <h1 class="font-display font-extrabold text-3xl text-cream-900 mb-2">List an Item</h1>
+    <p class="text-cream-800 mb-8">Reach millions of buyers on Vejoin</p>
+    <div class="bg-white rounded-2xl p-6 md:p-8 border border-cream-300">
+      <form onsubmit="handleSell(event)" class="space-y-5">
+        <div><label class="block text-sm font-medium text-cream-900 mb-1">Product Title</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="What are you selling?"></div>
+        <div><label class="block text-sm font-medium text-cream-900 mb-1">Description</label><textarea required rows="4" class="w-full px-4 py-3 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500 resize-none" placeholder="Describe your item..."></textarea></div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Price ($)</label><input type="number" required min="0.01" step="0.01" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="0.00"></div>
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Category</label><select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>Electronics</option><option>Fashion</option><option>Home & Garden</option><option>Sports</option><option>Books</option><option>Automotive</option><option>Health & Beauty</option><option>Toys & Games</option></select></div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Condition</label><select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>New</option><option>Like New</option><option>Good</option><option>Fair</option></select></div>
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Quantity</label><input type="number" required min="1" value="1" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"></div>
+        </div>
+        <div><label class="block text-sm font-medium text-cream-900 mb-2">Product Images</label>
+          <div class="border-2 border-dashed border-cream-400 rounded-xl p-8 text-center hover:border-caramel-500 transition-colors cursor-pointer" onclick="document.getElementById('sellImg').click()">
+            <input type="file" id="sellImg" multiple accept="image/*" class="hidden" onchange="imgPrev(event)">
+            <i class="fas fa-cloud-upload-alt text-3xl text-cream-500 mb-2"></i>
+            <p class="text-sm text-cream-800">Click to upload images</p><p class="text-xs text-cream-500 mt-1">PNG, JPG up to 5MB (max 8)</p>
+          </div>
+          <div class="flex gap-2 mt-3 flex-wrap" id="imgPrev"></div>
+        </div>
+        <div><label class="block text-sm font-medium text-cream-900 mb-1">Shipping</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5"><input type="radio" name="ship" value="rider" class="accent-caramel-500" checked><span class="text-sm"><i class="fas fa-motorcycle mr-1 text-caramel-500"></i>Vejoin Rider</span></label>
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5"><input type="radio" name="ship" value="pickup" class="accent-caramel-500"><span class="text-sm"><i class="fas fa-hand-holding mr-1 text-caramel-500"></i>Local Pickup</span></label>
+            <label class="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cream-400 cursor-pointer hover:border-caramel-500 has-[:checked]:border-caramel-500 has-[:checked]:bg-caramel-500/5"><input type="radio" name="ship" value="postal" class="accent-caramel-500"><span class="text-sm"><i class="fas fa-box mr-1 text-caramel-500"></i>Postal</span></label>
+          </div>
+        </div>
+        <button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Publish Listing</button>
+      </form>
+    </div>
+  </div></section>`;
+}
+
+// ─── ORDERS PAGE ───
+function pageOrders(){
+  const stC={pending:'bg-gold-500/10 text-gold-600',shipping:'bg-caramel-500/10 text-caramel-600',delivered:'bg-sage-500/10 text-sage-600'};
+  const stI={pending:'fa-clock',shipping:'fa-truck',delivered:'fa-check-circle'};
+  return`<section class="py-10 px-4"><div class="max-w-4xl mx-auto">
+    <h1 class="font-display font-extrabold text-3xl text-cream-900 mb-8">My Orders</h1>
+    <div class="flex gap-1 border-b border-cream-300 mb-6 overflow-x-auto">
+      <button onclick="filtOrd('all')" class="ord-tab tab-active px-4 py-2.5 text-sm font-medium text-cream-800 whitespace-nowrap" data-ot="all">All</button>
+      <button onclick="filtOrd('pending')" class="ord-tab px-4 py-2.5 text-sm font-medium text-cream-800 whitespace-nowrap" data-ot="pending">Pending</button>
+      <button onclick="filtOrd('shipping')" class="ord-tab px-4 py-2.5 text-sm font-medium text-cream-800 whitespace-nowrap" data-ot="shipping">Shipping</button>
+      <button onclick="filtOrd('delivered')" class="ord-tab px-4 py-2.5 text-sm font-medium text-cream-800 whitespace-nowrap" data-ot="delivered">Delivered</button>
+    </div>
+    <div id="ordersList" class="space-y-4">${ORDERS.map(o=>`<div class="order-item bg-white rounded-2xl border border-cream-300 p-5" data-status="${o.status}"><div class="flex items-center justify-between mb-3 flex-wrap gap-2"><div class="flex items-center gap-3"><span class="font-semibold text-cream-900 text-sm">${o.id}</span><span class="px-2.5 py-1 rounded-full text-xs font-medium ${stC[o.status]}"><i class="fas ${stI[o.status]} mr-1"></i>${o.status.charAt(0).toUpperCase()+o.status.slice(1)}</span></div><span class="text-xs text-cream-800">${o.date}</span></div><div class="space-y-1.5 mb-3">${o.items.map(i=>`<div class="flex justify-between text-sm"><span class="text-cream-800">${i.t} x${i.q}</span><span class="font-medium text-cream-900">$${i.p.toFixed(2)}</span></div>`).join('')}</div><div class="flex items-center justify-between pt-3 border-t border-cream-200"><div class="flex items-center gap-1 text-xs text-cream-800"><i class="fas fa-motorcycle text-caramel-500"></i>${o.rider}</div><span class="font-display font-extrabold text-caramel-500">$${o.total.toFixed(2)}</span></div></div>`).join('')}</div>
+  </div></section>`;
+}
+function renderOrders(f){
+  document.querySelectorAll('.order-item').forEach(el=>{el.style.display=(f==='all'||el.dataset.status===f)?'':'none'});
+}
+
+// ─── PROFILE PAGE ───
+function pageProfile(){
+  const n=user?user.name||user.user_metadata?.name||user.email?.split('@')[0]||'User':'Guest';
+  const em=user?user.email||'':'Sign in to view your profile';
+  return`<section class="py-10 px-4"><div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl p-8 border border-cream-300 mb-6">
+      <div class="flex items-center gap-5 mb-6">
+        <div class="w-20 h-20 rounded-2xl bg-caramel-500 text-white flex items-center justify-center text-2xl font-display font-extrabold">${n.charAt(0).toUpperCase()}</div>
+        <div><h2 class="font-display font-bold text-xl text-cream-900">${n}</h2><p class="text-cream-800 text-sm">${em}</p><div class="flex items-center gap-1 mt-1"><i class="fas fa-star text-gold-500 text-xs"></i><span class="text-sm font-medium">4.8</span><span class="text-xs text-cream-800">(24 reviews)</span></div></div>
+      </div>
+      <form onsubmit="handleProfUpdate(event)" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Display Name</label><input type="text" id="profNameIn" value="${n}" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"></div>
+          <div><label class="block text-sm font-medium text-cream-900 mb-1">Phone</label><input type="tel" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="+1 (555) 000-0000"></div>
+        </div>
+        <div><label class="block text-sm font-medium text-cream-900 mb-1">Address</label><input type="text" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Street, City, ZIP"></div>
+        <button type="submit" class="h-11 px-8 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600">Save Changes</button>
+      </form>
+    </div>
+    <div class="bg-white rounded-2xl p-6 border border-cream-300"><h3 class="font-display font-bold text-lg text-cream-900 mb-4">Activity Summary</h3><div class="grid grid-cols-3 gap-4 text-center"><div class="p-4 rounded-xl bg-cream-50"><div class="font-display font-extrabold text-2xl text-caramel-500">18</div><div class="text-xs text-cream-800 mt-1">Orders</div></div><div class="p-4 rounded-xl bg-cream-50"><div class="font-display font-extrabold text-2xl text-caramel-500">7</div><div class="text-xs text-cream-800 mt-1">Listed</div></div><div class="p-4 rounded-xl bg-cream-50"><div class="font-display font-extrabold text-2xl text-caramel-500">24</div><div class="text-xs text-cream-800 mt-1">Reviews</div></div></div></div>
+  </div></section>`;
+}
+
+// ─── SEARCH RESULTS PAGE ───
+function pageSearch(q){
+  const results=PRODS.filter(p=>p.title.toLowerCase().includes(q.toLowerCase())||p.cat.includes(q.toLowerCase())||p.seller.toLowerCase().includes(q.toLowerCase()));
+  return`<section class="py-10 px-4"><div class="max-w-7xl mx-auto">
+    <h1 class="font-display font-extrabold text-3xl text-cream-900 mb-2">Search Results</h1>
+    <p class="text-cream-800 mb-8">${results.length} result${results.length!==1?'s':''} for "<span class="font-semibold text-caramel-500">${q}</span>"</p>
+    ${results.length?`<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${results.map(pcard).join('')}</div>`:'<div class="text-center py-20"><i class="fas fa-search text-5xl text-cream-400 mb-4"></i><p class="text-cream-800 font-medium text-lg">No products found</p><p class="text-cream-500 mt-2">Try different keywords or browse categories</p><button onclick="go(\'categories\')" class="mt-6 h-11 px-6 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600">Browse Categories</button></div>'}
+  </div></section>`;
+}
+</script>
+</body>
+</html>
