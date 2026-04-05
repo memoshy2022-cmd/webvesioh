@@ -119,6 +119,32 @@ CREATE INDEX idx_applications_status ON provider_applications(status);
 CREATE INDEX idx_applications_created_at ON provider_applications(created_at DESC);
 
 -- ============================================
+-- 6. MESSAGES TABLE (Inbox System)
+-- ============================================
+CREATE TABLE IF NOT EXISTS messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  sender_id VARCHAR(100),
+  sender_name VARCHAR(255),
+  sender_role VARCHAR(50),
+  recipient_id VARCHAR(100),
+  recipient_role VARCHAR(50),
+  subject VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  message_type VARCHAR(50) DEFAULT 'general' CHECK (message_type IN ('general', 'order', 'booking', 'delivery', 'system', 'support')),
+  related_id VARCHAR(100), -- ID of related order/booking/etc
+  is_read BOOLEAN DEFAULT FALSE,
+  priority VARCHAR(20) DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_messages_recipient_id ON messages(recipient_id);
+CREATE INDEX idx_messages_sender_id ON messages(sender_id);
+CREATE INDEX idx_messages_type ON messages(message_type);
+CREATE INDEX idx_messages_read ON messages(is_read);
+CREATE INDEX idx_messages_created_at ON messages(created_at DESC);
+
+-- ============================================
 -- SETUP INSTRUCTIONS
 -- ============================================
 -- 1. Go to Supabase Dashboard
