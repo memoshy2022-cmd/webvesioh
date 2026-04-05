@@ -66,6 +66,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div class="hidden md:flex items-center gap-1">
 <a href="#" onclick="go('home');return false" class="nav-link active px-3 py-2 text-sm font-medium text-cream-900 hover:text-caramel-500" data-nav="home">Home</a>
 <a href="#" onclick="go('categories');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="categories">Categories</a>
+<a href="#" onclick="go('services');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="services"><i class="fas fa-wrench mr-1"></i>Services</a>
 <a href="#" onclick="go('rider');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="rider"><i class="fas fa-motorcycle mr-1"></i>Riders</a>
 <a href="#" onclick="go('sell');return false" class="nav-link px-3 py-2 text-sm font-medium text-cream-800 hover:text-caramel-500" data-nav="sell">Sell</a>
 </div>
@@ -85,7 +86,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div id="profDrop" class="hidden absolute right-4 top-14 w-52 bg-white rounded-xl shadow-xl border border-cream-400 py-2 z-50">
 <a href="#" onclick="go('profile');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-user w-4 text-cream-800"></i>My Profile</a>
 <a href="#" onclick="go('orders');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-box w-4 text-cream-800"></i>My Orders</a>
+<a href="#" onclick="go('mybookings');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-calendar-check w-4 text-cream-800"></i>My Bookings</a>
 <a href="#" onclick="go('sell');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-tag w-4 text-cream-800"></i>Sell Items</a>
+<a href="#" onclick="go('svcdash');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-wrench w-4 text-cream-800"></i>Service Provider</a>
 <a href="#" onclick="go('rider');return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-cream-900 hover:bg-cream-100"><i class="fas fa-motorcycle w-4 text-cream-800"></i>Rider Dashboard</a>
 <hr class="my-1 border-cream-300">
 <a href="#" onclick="signOut();return false" class="flex items-center gap-3 px-4 py-2.5 text-sm text-terracotta-500 hover:bg-cream-100"><i class="fas fa-sign-out-alt w-4"></i>Sign Out</a>
@@ -105,10 +108,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div class="flex justify-between items-center mb-4"><span class="font-display font-bold text-lg">Menu</span><button onclick="document.getElementById('mobMenu').classList.add('hidden')" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center"><i class="fas fa-times text-sm"></i></button></div>
 <a href="#" onclick="go('home');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-home w-5 text-caramel-500"></i>Home</a>
 <a href="#" onclick="go('categories');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-th-large w-5 text-caramel-500"></i>Categories</a>
+<a href="#" onclick="go('services');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-wrench w-5 text-caramel-500"></i>Services</a>
 <a href="#" onclick="go('rider');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-motorcycle w-5 text-caramel-500"></i>Riders</a>
 <a href="#" onclick="go('sell');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-tag w-5 text-caramel-500"></i>Sell</a>
 <a href="#" onclick="go('orders');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-box w-5 text-caramel-500"></i>Orders</a>
-<a href="#" onclick="go('profile');document.getElementById('mobMenu').classList.add('hidden');return false" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cream-200 text-cream-900 font-medium"><i class="fas fa-user w-5 text-caramel-500"></i>Profile</a>
 </div>
 </div>
 
@@ -124,11 +127,47 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <button onclick="closeAuth()" class="w-8 h-8 rounded-full bg-cream-200 flex items-center justify-center hover:bg-cream-300"><i class="fas fa-times text-sm"></i></button>
 </div>
 <form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
-<div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label><input type="email" id="loginEmail" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="you@example.com"></div>
-<div><label class="block text-sm font-medium text-cream-900 mb-1">Password</label><input type="password" id="loginPass" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Enter password"></div>
-<div id="loginErr" class="text-sm text-terracotta-500 hidden"></div>
-<button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Sign In</button>
-<p class="text-center text-sm text-cream-800">Don't have an account? <a href="#" onclick="openAuth('register');return false" class="text-caramel-500 font-semibold hover:text-caramel-600">Sign Up</a></p>
+<div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label>
+<input type="email" id="loginEmail" required
+      class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"
+      placeholder="you@example.com">
+</div>
+
+<div>
+    <label class="block text-sm font-medium text-cream-900 mb-1">Password</label>
+    <input type="password" id="loginPass" required
+      class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"
+      placeholder="Enter password">
+  </div>
+
+  <!-- ✅ NEW: Remember + Forgot -->
+  <div class="flex items-center justify-between text-sm">
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" id="rememberMe" class="accent-caramel-500">
+      <span class="text-cream-800">Remember me</span>
+    </label>
+
+    <a href="#" onclick="forgotPassword(); return false"
+       class="text-caramel-500 font-semibold hover:underline">
+       Forgot password?
+    </a>
+  </div>
+
+  <div id="loginErr" class="text-sm text-terracotta-500 hidden"></div>
+
+  <button type="submit"
+    class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">
+    Sign In
+  </button>
+
+  <p class="text-center text-sm text-cream-800">
+    Don't have an account?
+    <a href="#" onclick="openAuth('register');return false"
+       class="text-caramel-500 font-semibold hover:text-caramel-600">
+       Sign Up
+    </a>
+  </p>
+
 </form>
 <form id="regForm" onsubmit="doRegister(event)" class="space-y-4 hidden">
 <div><label class="block text-sm font-medium text-cream-900 mb-1">Full Name</label><input type="text" id="regName" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="John Doe"></div>
@@ -148,6 +187,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div class="modal-content bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl" id="prodModalInner"></div>
 </div>
 
+<!-- SERVICE DETAIL / BOOKING MODAL -->
+<div class="modal-backdrop" id="svcModal" onclick="if(event.target===this)this.classList.remove('active')"><div class="modal-content bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl" id="svcModalInner"></div></div>
+
 <!-- CART SIDEBAR -->
 <div class="sidebar-overlay" id="cartOv" onclick="closeCart()"></div>
 <div class="sidebar-panel" id="cartSB">
@@ -159,9 +201,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div id="cartItems" class="space-y-4 mb-6"></div>
 <div id="cartEmpty" class="text-center py-12 hidden"><i class="fas fa-shopping-bag text-4xl text-cream-400 mb-3"></i><p class="text-cream-800 font-medium">Your cart is empty</p></div>
 <div id="cartFoot" class="border-t border-cream-300 pt-4 hidden">
-<div class="flex justify-between items-center mb-2"><span class="text-cream-800">Subtotal</span><span class="font-semibold text-cream-900" id="cSub">$0.00</span></div>
-<div class="flex justify-between items-center mb-2"><span class="text-cream-800">Delivery</span><span class="font-semibold text-sage-500" id="cDel">$0.00</span></div>
-<div class="flex justify-between items-center mb-4 text-lg"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="cTot">$0.00</span></div>
+<div class="flex justify-between items-center mb-2"><span class="text-cream-800">Subtotal</span><span class="font-semibold text-cream-900" id="cSub">₦0.00</span></div>
+        <div class="flex justify-between items-center mb-2"><span class="text-cream-800">Delivery</span><span class="font-semibold text-sage-500" id="cDel">₦0.00</span></div>
+        <div class="flex justify-between items-center mb-4 text-lg"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="cTot">₦0.00</span></div>
 <button onclick="doCheckout()" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Proceed to Checkout</button>
 <p class="text-center text-xs text-cream-500 mt-3"><i class="fas fa-motorcycle mr-1"></i>Delivered by Vejoin Riders</p>
 </div>
@@ -192,10 +234,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>Credit/Debit Card</option><option>PayPal</option><option>Apple Pay</option><option>Cash on Delivery</option></select></div>
 <div class="bg-cream-100 rounded-xl p-4">
 <div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Items</span><span class="text-sm font-medium" id="coItems">0</span></div>
-<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Subtotal</span><span class="text-sm font-medium" id="coSub">$0</span></div>
-<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Delivery</span><span class="text-sm font-medium" id="coDel">$4.99</span></div>
+<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Subtotal</span><span class="text-sm font-medium" id="coSub">₦0</span></div>
+<div class="flex justify-between mb-1"><span class="text-sm text-cream-800">Delivery</span><span class="text-sm font-medium" id="coDel">₦4.99</span></div>
 <hr class="my-2 border-cream-300">
-<div class="flex justify-between"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="coTot">$0</span></div>
+<div class="flex justify-between"><span class="font-semibold">Total</span><span class="font-display font-extrabold text-caramel-500" id="coTot">₦0</span></div>
 </div>
 <button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20"><i class="fas fa-lock mr-2"></i>Place Order</button>
 </form>
@@ -210,8 +252,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 <div class="flex items-center gap-2 mb-4"><div class="w-9 h-9 rounded-lg bg-caramel-500 flex items-center justify-center"><i class="fas fa-store text-white text-sm"></i></div><span class="font-display font-extrabold text-xl text-white">Vejoin</span></div>
 <p class="text-sm leading-relaxed">The marketplace that delivers. Buy, sell, and ship with confidence.</p>
 </div>
-<div><h4 class="font-semibold text-white text-sm mb-4">Marketplace</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('categories');return false" class="hover:text-caramel-400">All Categories</a></li><li><a href="#" class="hover:text-caramel-400">Deals</a></li><li><a href="#" class="hover:text-caramel-400">Trending</a></li></ul></div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Marketplace</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('categories');return false" class="hover:text-caramel-400">All Categories</a></li><li><a href="#" onclick="go('services');return false" class="hover:text-caramel-400">Services</a></li><li><a href="#" class="hover:text-caramel-400">Deals</a></li><li><a href="#" class="hover:text-caramel-400">Trending</a></li></ul></div>
 <div><h4 class="font-semibold text-white text-sm mb-4">Selling</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('sell');return false" class="hover:text-caramel-400">List an Item</a></li><li><a href="#" class="hover:text-caramel-400">Seller Hub</a></li><li><a href="#" class="hover:text-caramel-400">Guidelines</a></li></ul></div>
+<div><h4 class="font-semibold text-white text-sm mb-4">Services</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('services');return false" class="hover:text-caramel-400">Browse Services</a></li><li><a href="#" onclick="go('svcapply');return false" class="hover:text-caramel-400">Become Provider</a></li><li><a href="#" class="hover:text-caramel-400">Service Hub</a></li></ul></div>
 <div><h4 class="font-semibold text-white text-sm mb-4">Riders</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="go('rider');return false" class="hover:text-caramel-400">Apply Now</a></li><li><a href="#" class="hover:text-caramel-400">Dashboard</a></li><li><a href="#" class="hover:text-caramel-400">Earnings</a></li></ul></div>
 <div><h4 class="font-semibold text-white text-sm mb-4">Support</h4><ul class="space-y-2 text-sm"><li><a href="#" class="hover:text-caramel-400">Help Center</a></li><li><a href="#" class="hover:text-caramel-400">Contact Us</a></li><li><a href="#" class="hover:text-caramel-400">Privacy</a></li></ul></div>
 </div>
@@ -238,79 +281,58 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
 </nav>
 
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   SUPABASE — Replace these with your real credentials.
-   Get them at https://supabase.com/dashboard → Settings → API
-   ═══════════════════════════════════════════════════════════════ */
-const SB_URL='https://YOUR_PROJECT.supabase.co';
-const SB_KEY='YOUR_ANON_KEY_HERE';
-let sb=null,sbOn=false;
-try{if(SB_URL!=='https://YOUR_PROJECT.supabase.co'&&SB_KEY!=='YOUR_ANON_KEY_HERE'){sb=window.supabase.createClient(SB_URL,SB_KEY);sbOn=true;console.log('[Vejoin] Supabase connected')}}catch(e){console.warn('[Vejoin] Supabase offline, using local data')}
-
+/* document.addEventListener('DOMContentLoaded',()=>{
+  cart=JSON.parse(localStorage.getItem('vj_cart')||'[]');
+  user=JSON.parse(localStorage.getItem('vj_user')||'null');
+  updateAuth();updateCartBadge();renderPage();
+  document.addEventListener('click',e=>{const d=document.getElementById('profDrop');if(d&&!d.parentElement.contains(e.target))d.classList.add('hidden')});
+});
 /*
-  ═══════════════════════════════════════════════════════
-  ALL SUPABASE API ENDPOINTS USED IN THIS APP:
-  ═══════════════════════════════════════════════════════
-  AUTH:
-    sb.auth.signUp({ email, password, options:{ data:{ name } } })
-    sb.auth.signInWithPassword({ email, password })
-    sb.auth.signOut()
-    sb.auth.getSession()
-    sb.auth.onAuthStateChange(cb)
+ document.addEventListener('DOMContentLoaded', async () => {
+  cart = JSON.parse(localStorage.getItem('vj_cart') || '[]');
+  user = JSON.parse(
+    localStorage.getItem('vj_user') ||
+    sessionStorage.getItem('vj_user') ||
+    'null'
+  );
 
-  PRODUCTS (table: products):
-    sb.from('products').select('*')
-    sb.from('products').select('*').eq('category', cat)
-    sb.from('products').select('*').ilike('title','%q%')
-    sb.from('products').insert([{ ... }])
-    sb.from('products').select('*').order('created_at',{ascending:false}).limit(10)
+  updateAuth();
+  updateCartBadge();
+  renderPage();
 
-  CATEGORIES (table: categories):
-    sb.from('categories').select('*')
+  await loadProducts();
+  await loadOrders();
 
-  CART (table: cart):
-    sb.from('cart').select('*,products(*)').eq('user_id',uid)
-    sb.from('cart').insert([{ user_id, product_id, quantity }])
-    sb.from('cart').delete().eq('id',cartItemId)
-    sb.from('cart').update({ quantity }).eq('id',cartItemId)
-
-  ORDERS (table: orders):
-    sb.from('orders').insert([{ ... }])
-    sb.from('orders').select('*').eq('user_id',uid)
-    sb.from('orders').update({ status }).eq('id',orderId)
-
-  ORDER_ITEMS (table: order_items):
-    sb.from('order_items').insert([{ order_id, product_id, qty, price }])
-
-  RIDERS (table: riders):
-    sb.from('riders').insert([{ ... }])
-    sb.from('riders').select('*').eq('user_id',uid)
-
-  REVIEWS (table: reviews):
-    sb.from('reviews').select('*').eq('product_id',pid)
-    sb.from('reviews').insert([{ ... }])
-
-  PROFILES (table: profiles):
-    sb.from('profiles').upsert({ id:uid, name, phone, address })
-    sb.from('profiles').select('*').eq('id',uid).single()
-
-  STORAGE:
-    sb.storage.from('product-images').upload(path, file)
-    sb.storage.from('product-images').getPublicUrl(path)
-
-  ═══════════════════════════════════════════════════════
-  TOOLS & LIBRARIES USED:
-  1. Tailwind CSS v3          — Utility CSS framework
-  2. Supabase JS SDK v2       — Auth, Database, Storage
-  3. Font Awesome 6.5         — Icons
-  4. Google Fonts             — Playfair Display + DM Sans
-  5. Vanilla JavaScript ES6+  — All logic
-  6. CSS Custom Properties    — Design tokens
-  7. CSS Animations           — Micro-interactions
-  8. LocalStorage             — Client persistence
-  9. FileReader API           — Image previews
+  document.addEventListener('click', e => {
+    const d = document.getElementById('profDrop');
+    if (d && !d.parentElement.contains(e.target)) d.classList.add('hidden');
+  });
+});
   ═══════════════════════════════════════════════════════
 */
+async function forgotPassword() {
+  const email = document.getElementById("loginEmail").value;
+
+  if (!email) {
+    toast("Enter your email first", "warning");
+    return;
+  }
+
+  if (!sbOn) {
+    toast("Supabase not connected", "error");
+    return;
+  }
+
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+
+  if (error) {
+    toast(error.message, "error");
+  } else {
+    toast("Password reset link sent to your email 📩", "success");
+  }
+}
 
 // ─── DATA ───
 const CATS=[
@@ -362,10 +384,46 @@ const DELIVS=[
 ];
 
 const EARN=[{d:'Mon',a:145},{d:'Tue',a:178},{d:'Wed',a:132},{d:'Thu',a:187},{d:'Fri',a:165},{d:'Sat',a:0},{d:'Sun',a:0}];
-const PAYOUTS=[{date:'Jan 10, 2025',amt:'$842.00',m:'Bank Transfer',s:'Completed'},{date:'Jan 3, 2025',amt:'$756.50',m:'Bank Transfer',s:'Completed'},{date:'Dec 27, 2024',amt:'$691.25',m:'Bank Transfer',s:'Completed'}];
+const PAYOUTS=[{date:'Jan 10, 2025',amt:'₦842.00',m:'Bank Transfer',s:'Completed'},{date:'Jan 3, 2025',amt:'₦756.50',m:'Bank Transfer',s:'Completed'},{date:'Dec 27, 2024',amt:'₦691.25',m:'Bank Transfer',s:'Completed'}];
+
+// ─── SERVICE PROVIDER DATA ───
+var SVC_CATS=[
+{id:1,name:'Home Repair',icon:'fas fa-tools',color:'#C47D4E',count:340},
+{id:2,name:'Cleaning',icon:'fas fa-broom',color:'#5B8C5A',count:280},
+{id:3,name:'Plumbing',icon:'fas fa-wrench',color:'#4A7349',count:190},
+{id:4,name:'Electrical',icon:'fas fa-bolt',color:'#D4A24E',count:220},
+{id:5,name:'Painting',icon:'fas fa-paint-roller',color:'#C0544F',count:150},
+{id:6,name:'Moving',icon:'fas fa-truck-loading',color:'#A8623A',count:95},
+{id:7,name:'Tutoring',icon:'fas fa-chalkboard-teacher',color:'#7A6558',count:310},
+{id:8,name:'Personal Care',icon:'fas fa-spa',color:'#C47D4E',count:260},
+{id:9,name:'Pet Care',icon:'fas fa-paw',color:'#5B8C5A',count:175},
+{id:10,name:'Tech Support',icon:'fas fa-desktop',color:'#D4A24E',count:200},
+{id:11,name:'Landscaping',icon:'fas fa-leaf',color:'#4A7349',count:130},
+{id:12,name:'Photography',icon:'fas fa-camera',color:'#C0544F',count:165}
+];
+
+var SERVICES=[
+{id:1,title:'Emergency Plumbing Repair',cat:'plumbing',price:85,priceUnit:'per visit',img:'https://picsum.photos/seed/svc1/400/300.jpg',provider:'Mike Johnson',providerImg:'https://picsum.photos/seed/pp1/80/80.jpg',rate:4.9,rev:187,desc:'Fast, reliable plumbing repairs for leaks, clogs, broken pipes, and fixture installations. Available 24/7 for emergencies.',location:'Downtown',verified:true,featured:true},
+{id:2,title:'Deep House Cleaning',cat:'cleaning',price:120,priceUnit:'per session',img:'https://picsum.photos/seed/svc2/400/300.jpg',provider:'CleanPro Team',providerImg:'https://picsum.photos/seed/pp2/80/80.jpg',rate:4.8,rev:324,desc:'Thorough cleaning of your entire home including kitchen, bathrooms, floors, and living areas. Eco-friendly products used.',location:'Citywide',verified:true,featured:true},
+{id:3,title:'Electrical Wiring & Installation',cat:'electrical',price:95,priceUnit:'per hour',img:'https://picsum.photos/seed/svc3/400/300.jpg',provider:'SparkTech Electric',providerImg:'https://picsum.photos/seed/pp3/80/80.jpg',rate:4.7,rev:156,desc:'Licensed electricians for wiring, outlet installation, panel upgrades, lighting, and safety inspections.',location:'Metro Area',verified:true,featured:true},
+{id:4,title:'Interior & Exterior Painting',cat:'painting',price:200,priceUnit:'per room',img:'https://picsum.photos/seed/svc4/400/300.jpg',provider:'ColorCraft Painters',providerImg:'https://picsum.photos/seed/pp4/80/80.jpg',rate:4.9,rev:98,desc:'Professional painting with premium paints. Color consultation, prep work, and cleanup included.',location:'Citywide',verified:true,featured:false},
+{id:5,title:'Math & Science Tutoring',cat:'tutoring',price:45,priceUnit:'per hour',img:'https://picsum.photos/seed/svc5/400/300.jpg',provider:'Dr. Sarah Chen',providerImg:'https://picsum.photos/seed/pp5/80/80.jpg',rate:5.0,rev:67,desc:'PhD-level tutoring for middle school through college. Math, physics, chemistry, and biology.',location:'Online / Uptown',verified:true,featured:true},
+{id:6,title:'Furniture Assembly',cat:'home',price:60,priceUnit:'per item',img:'https://picsum.photos/seed/svc6/400/300.jpg',provider:'QuickBuild Co.',providerImg:'https://picsum.photos/seed/pp6/80/80.jpg',rate:4.6,rev:203,desc:'Fast and precise assembly for IKEA, Wayfair, and other flat-pack furniture. All tools provided.',location:'Citywide',verified:false,featured:false},
+{id:7,title:'Dog Walking & Pet Sitting',cat:'pet',price:25,priceUnit:'per walk',img:'https://picsum.photos/seed/svc7/400/300.jpg',provider:'Paws & Claws Care',providerImg:'https://picsum.photos/seed/pp7/80/80.jpg',rate:4.8,rev:289,desc:'Daily dog walking, pet sitting, feeding, and playtime. Insured and bonded pet care professionals.',location:'Citywide',verified:true,featured:false},
+{id:8,title:'Computer Repair & Setup',cat:'tech',price:75,priceUnit:'per visit',img:'https://picsum.photos/seed/svc8/400/300.jpg',provider:'TechFix Solutions',providerImg:'https://picsum.photos/seed/pp8/80/80.jpg',rate:4.5,rev:178,desc:'Virus removal, hardware repair, OS installation, networking, and new computer setup. Same-day service available.',location:'Downtown',verified:true,featured:false},
+{id:9,title:'Lawn Mowing & Landscaping',cat:'landscaping',price:50,priceUnit:'per visit',img:'https://picsum.photos/seed/svc9/400/300.jpg',provider:'GreenScape Pros',providerImg:'https://picsum.photos/seed/pp9/80/80.jpg',rate:4.7,rev:145,desc:'Regular lawn maintenance, edging, fertilizing, and seasonal landscaping design and installation.',location:'Suburbs',verified:false,featured:false},
+{id:10,title:'Professional Photography',cat:'photography',price:150,priceUnit:'per hour',img:'https://picsum.photos/seed/svc10/400/300.jpg',provider:'LensCraft Studio',providerImg:'https://picsum.photos/seed/pp10/80/80.jpg',rate:4.9,rev:112,desc:'Portrait, product, event, and real estate photography. Professional editing and fast turnaround included.',location:'Studio / On-location',verified:true,featured:true},
+{id:11,title:'Spa & Massage Therapy',cat:'personal',price:90,priceUnit:'per session',img:'https://picsum.photos/seed/svc11/400/300.jpg',provider:'Tranquil Touch Spa',providerImg:'https://picsum.photos/seed/pp11/80/80.jpg',rate:4.8,rev:234,desc:'Swedish, deep tissue, and hot stone massage. Licensed therapists in a serene environment or your home.',location:'Midtown',verified:true,featured:false},
+{id:12,title:'Local & Long-Distance Moving',cat:'moving',price:300,priceUnit:'starting',img:'https://picsum.photos/seed/svc12/400/300.jpg',provider:'MoveEase Logistics',providerImg:'https://picsum.photos/seed/pp12/80/80.jpg',rate:4.6,rev:89,desc:'Full-service moving with packing, loading, transportation, and unpacking. Insured for your peace of mind.',location:'Statewide',verified:true,featured:false}
+];
+
+var BOOKINGS=[
+{id:'BK-5001',svc:'Emergency Plumbing Repair',provider:'Mike Johnson',date:'Jan 16, 2025',time:'10:00 AM',status:'confirmed',price:85},
+{id:'BK-5002',svc:'Deep House Cleaning',provider:'CleanPro Team',date:'Jan 18, 2025',time:'2:00 PM',status:'pending',price:120}
+];
 
 // ─── STATE ───
-let user=null, cart=[], curPage='home', delFee=4.99, dealSec=20538, dealTimer=null;
+var user=null,cart=[],curPage='home',delFee=4.99,dealSec=20538,dealTimer=null,selectedSvcCat='all',selectedTimeSlot='';
 
 // ─── INIT ───
 document.addEventListener('DOMContentLoaded',()=>{
@@ -472,7 +530,7 @@ function renderCartItems(){
       <img src="${c.img}" class="w-16 h-16 rounded-lg object-cover shrink-0" alt="">
       <div class="flex-1 min-w-0">
         <h4 class="text-sm font-medium text-cream-900 truncate">${c.title}</h4>
-        <p class="text-sm font-display font-bold text-caramel-500 mt-0.5">$${c.price.toFixed(2)}</p>
+        <p class="text-sm font-display font-bold text-caramel-500 mt-0.5">₦${c.price.toFixed(2)}</p>
         <div class="flex items-center justify-between mt-1.5">
           <div class="flex items-center border border-cream-400 rounded-md bg-white">
             <button onclick="updCartQty(${c.id},-1)" class="w-7 h-7 flex items-center justify-center text-cream-800 hover:bg-cream-100 text-xs"><i class="fas fa-minus"></i></button>
@@ -484,9 +542,9 @@ function renderCartItems(){
       </div>
     </div>`).join('');
   const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  document.getElementById('cSub').textContent='$'+sub.toFixed(2);
-  document.getElementById('cDel').textContent='$'+delFee.toFixed(2);
-  document.getElementById('cTot').textContent='$'+(sub+delFee).toFixed(2);
+  document.getElementById('cSub').textContent='₦'+sub.toFixed(2);
+  document.getElementById('cDel').textContent='₦'+delFee.toFixed(2);
+  document.getElementById('cTot').textContent='₦'+(sub+delFee).toFixed(2);
 }
 
 function doCheckout(){
@@ -494,14 +552,14 @@ function doCheckout(){
   if(!cart.length)return;closeCart();
   const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
   document.getElementById('coItems').textContent=cart.reduce((s,c)=>s+c.qty,0);
-  document.getElementById('coSub').textContent='$'+sub.toFixed(2);
+  document.getElementById('coSub').textContent='₦'+sub.toFixed(2);
   updCO();document.getElementById('coModal').classList.add('active');
 }
 function updCO(){
   const fee=parseFloat(document.querySelector('input[name=spd]:checked')?.value||4.99);delFee=fee;
   const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  document.getElementById('coDel').textContent='$'+fee.toFixed(2);
-  document.getElementById('coTot').textContent='$'+(sub+fee).toFixed(2);
+  document.getElementById('coDel').textContent='₦'+fee.toFixed(2);
+  document.getElementById('coTot').textContent='₦'+(sub+fee).toFixed(2);
 }
 function placeOrder(e){
   e.preventDefault();const sub=cart.reduce((s,c)=>s+c.price*c.qty,0),tot=sub+delFee,oid='VJ-'+(10004+Math.floor(Math.random()*1000));
@@ -534,11 +592,40 @@ function pcard(p){
       <h3 class="text-sm font-medium text-cream-900 leading-snug mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.title}</h3>
       <div class="flex items-center gap-1 mb-2">${st}<span class="text-[10px] text-cream-800 ml-1">(${p.rev})</span></div>
       <div class="flex items-center justify-between">
-        <div><span class="font-display font-extrabold text-base text-caramel-500">$${p.price.toFixed(2)}</span>${p.orig?`<span class="text-xs text-cream-500 line-through ml-1">$${p.orig.toFixed(2)}</span>`:''}</div>
+        <div><span class="font-display font-extrabold text-base text-caramel-500">₦${p.price.toFixed(2)}</span>${p.orig?`<span class="text-xs text-cream-500 line-through ml-1">₦${p.orig.toFixed(2)}</span>`:''}</div>
         <button onclick="event.stopPropagation();addCart(${p.id})" class="w-8 h-8 rounded-lg bg-caramel-500 text-white flex items-center justify-center hover:bg-caramel-600 shadow-sm"><i class="fas fa-plus text-xs"></i></button>
       </div>
       <div class="mt-2 flex items-center gap-1 text-[10px] text-cream-800"><i class="fas fa-motorcycle text-caramel-500"></i> Vejoin Delivery</div>
     </div></div>`;
+}
+
+// ─── SERVICE CARD ───
+function svccard(s){
+  const st=Array(5).fill(0).map((_,i)=>i<Math.floor(s.rate)?'<i class="fas fa-star text-gold-500 text-[10px]"></i>':'<i class="far fa-star text-cream-400 text-[10px]"></i>').join('');
+  return`<div class="bg-white rounded-2xl border border-cream-300 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+    <div class="relative img-zoom h-44 sm:h-48 bg-cream-100">
+      <img src="${s.img}" alt="${s.title}" class="w-full h-full object-cover" loading="lazy">
+      ${s.featured?`<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-gold-500 text-white text-[10px] font-bold"><i class="fas fa-star mr-0.5"></i>FEATURED</span>`:''}
+      ${s.verified?`<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-sage-500 text-white text-[10px] font-bold"><i class="fas fa-check-circle mr-0.5"></i>VERIFIED</span>`:''}
+    </div>
+    <div class="p-3">
+      <div class="flex items-center gap-2 mb-2">
+        <img src="${s.providerImg}" alt="${s.provider}" class="w-6 h-6 rounded-full object-cover">
+        <span class="text-[11px] font-medium text-cream-800">${s.provider}</span>
+      </div>
+      <h3 class="text-sm font-medium text-cream-900 leading-snug mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${s.title}</h3>
+      <p class="text-[11px] text-cream-700 mb-2 line-clamp-2">${s.desc}</p>
+      <div class="flex items-center gap-1 mb-2">${st}<span class="text-[10px] text-cream-800 ml-1">(${s.rev})</span></div>
+      <div class="flex items-center justify-between pt-2 border-t border-cream-200">
+        <div><span class="font-display font-extrabold text-base text-caramel-500">₦${s.price}</span><span class="text-[10px] text-cream-700 ml-1">${s.priceUnit}</span></div>
+        <button onclick="toast('Booking feature coming soon','info')" class="h-8 px-3 rounded-lg bg-caramel-500 text-white text-xs font-medium hover:bg-caramel-600">Book</button>
+      </div>
+    </div></div>`;
+}
+
+// ─── FILTER SERVICES ───
+function filterSvc(cat){
+  selectedSvcCat=cat;renderPage();
 }
 
 // ─── PRODUCT DETAIL ───
@@ -601,6 +688,34 @@ function handleSell(e){
 // ─── RIDER APPLY ───
 function handleRiderApply(e){e.preventDefault();toast('Application submitted! We will contact you within 48 hours.','success');e.target.reset()}
 
+// ─── SERVICE PROVIDER APPLY ───
+async function handleSvcApply(e){
+  e.preventDefault();
+  try{
+    const form=e.target;
+    const data={
+      businessName:form.querySelector('input[placeholder*="business name"]').value,
+      contactName:form.querySelector('input[placeholder="Full name"]').value,
+      email:form.querySelector('input[type="email"]').value,
+      phone:form.querySelector('input[type="tel"]').value,
+      category:form.querySelector('select').value,
+      description:form.querySelector('textarea').value,
+      price:form.querySelector('input[type="number"]').value,
+      location:form.querySelectorAll('input[type="text"]')[3].value,
+      experience:form.querySelectorAll('select')[1].value,
+      license:form.querySelector('input[type="text"]:last-of-type').value||''
+    };
+    const res=await fetch('/api/service-providers/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result=await res.json();
+    if(!res.ok)throw new Error(result.error);
+    toast('Application submitted! We will review it within 3 business days.','success');
+    form.reset();
+  }catch(err){
+    console.error(err);
+    toast(err.message||'Failed to submit application','error');
+  }
+}
+
 // ─── PROFILE UPDATE ───
 function handleProfUpdate(e){
   e.preventDefault();const n=document.getElementById('profNameIn').value;
@@ -638,10 +753,14 @@ function renderPage(searchQuery){
 
   if(curPage==='home') app.innerHTML=pageHome();
   else if(curPage==='categories') app.innerHTML=pageCategories();
+  else if(curPage==='services')app.innerHTML=pageServices();
   else if(curPage==='rider') app.innerHTML=pageRider();
   else if(curPage==='sell') app.innerHTML=pageSell();
   else if(curPage==='orders') app.innerHTML=pageOrders();
   else if(curPage==='profile') app.innerHTML=pageProfile();
+  else if(curPage==='mybookings') app.innerHTML=pageMyBookings();
+  else if(curPage==='svcapply') app.innerHTML=pageSvcApply();
+  else if(curPage==='svcdash') app.innerHTML=pageSvcDashboard();
   else if(curPage==='search') app.innerHTML=pageSearch(searchQuery);
   else app.innerHTML=pageHome();
 
@@ -650,7 +769,7 @@ function renderPage(searchQuery){
 
 // ─── HOME PAGE ───
 function pageHome(){
-  const flash=PRODS.filter(p=>p.flash),trend=PRODS.slice(0,10),rec=[...PRODS].sort(()=>Math.random()-.5).slice(0,6);
+  const flash=PRODS.filter(function(p){return p.flash}),trend=PRODS.slice(0,10),rec=[...PRODS].sort(function(){return Math.random()-.5}).slice(0,6),featSvc=SERVICES.filter(function(s){return s.featured});
   return`
   <section class="relative overflow-hidden py-16 md:py-24 px-4">
     <div class="blob w-72 h-72 bg-caramel-500" style="top:-50px;left:-50px"></div>
@@ -690,10 +809,47 @@ function pageHome(){
   <section class="py-8 px-4 border-y border-cream-300 bg-cream-50/50"><div class="max-w-7xl mx-auto"><div class="flex gap-4 overflow-x-auto pb-2">${CATS.map(c=>`<button onclick="go('cat:${c.name.toLowerCase().replace(/ & /g,'-')}')" class="flex flex-col items-center gap-2 min-w-[80px] py-3 px-2 rounded-xl hover:bg-cream-200 transition-colors group"><div class="w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110" style="background:${c.color}15"><i class="${c.icon} text-lg" style="color:${c.color}"></i></div><span class="text-xs font-medium text-cream-900 whitespace-nowrap">${c.name}</span></button>`).join('')}</div></div></section>
   <section class="py-12 px-4"><div class="max-w-7xl mx-auto"><div class="flex items-center justify-between mb-8"><div><div class="flex items-center gap-2 mb-1"><i class="fas fa-bolt text-gold-500"></i><h2 class="font-display font-extrabold text-2xl text-cream-900">Flash Deals</h2></div><p class="text-cream-800 text-sm">Ends in <span class="font-semibold text-terracotta-500" id="dealTimer" style="font-variant-numeric:tabular-nums">05:42:18</span></p></div><button onclick="go('categories')" class="text-sm font-semibold text-caramel-500 hover:text-caramel-600">View All <i class="fas fa-arrow-right ml-1"></i></button></div><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${flash.map(pcard).join('')}</div></div></section>
   <section class="py-12 px-4 bg-cream-50/50"><div class="max-w-7xl mx-auto"><h2 class="font-display font-extrabold text-2xl text-cream-900 mb-8">Trending Now</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${trend.map(pcard).join('')}</div></div></section>
+  <section class="py-12 px-4"><div class="max-w-7xl mx-auto"><div class="flex items-center justify-between mb-8"><div><h2 class="font-display font-extrabold text-2xl text-cream-900">Featured Service Providers</h2><p class="text-cream-800 text-sm mt-1">Book trusted professionals for any job</p></div><button onclick="go('services')" class="text-sm font-semibold text-caramel-500 hover:text-caramel-600">View All <i class="fas fa-arrow-right ml-1"></i></button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">${featSvc.map(svccard).join('')}</div></div></section>
   <section class="py-12 px-4"><div class="max-w-7xl mx-auto"><div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-cream-900 via-cream-800 to-caramel-700 p-8 md:p-12"><div class="blob w-64 h-64 bg-caramel-500" style="top:-30px;right:-30px;opacity:.2"></div><div class="relative z-10 grid md:grid-cols-2 gap-8 items-center"><div><h2 class="font-display font-extrabold text-3xl md:text-4xl text-white mb-4">Become a Vejoin Rider</h2><p class="text-cream-400 text-lg mb-6">Earn on your schedule. Pick up and deliver packages across the city.</p><div class="flex flex-wrap gap-4 mb-6"><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-dollar-sign text-gold-500"></i>Earn up to $25/hr</div><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-clock text-gold-500"></i>Set your hours</div><div class="flex items-center gap-2 text-cream-300 text-sm"><i class="fas fa-wallet text-gold-500"></i>Weekly payouts</div></div><button onclick="go('rider')" class="h-12 px-8 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg">Apply Now <i class="fas fa-arrow-right ml-2"></i></button></div><div class="hidden md:flex justify-center"><div class="rider-map w-full h-64 rounded-2xl flex items-center justify-center relative"><div class="rider-dot"></div><div class="rider-dot" style="animation-delay:-3s;background:var(--success)"></div><div class="rider-dot" style="animation-delay:-6s;background:var(--warning)"></div><div class="relative z-10 bg-white/90 rounded-xl px-6 py-4 shadow-lg text-center"><i class="fas fa-motorcycle text-3xl text-caramel-500 mb-2"></i><div class="font-semibold text-cream-900 text-sm">Active Riders</div><div class="font-display font-extrabold text-2xl text-caramel-500">2,847</div></div></div></div></div></div></div></section>
   <section class="py-12 px-4 bg-cream-50/50"><div class="max-w-7xl mx-auto"><h2 class="font-display font-extrabold text-2xl text-cream-900 mb-8">Recommended For You</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">${rec.map(pcard).join('')}</div></div></section>
   <section class="py-16 px-4"><div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">${[{i:'fa-shield-alt',c:'caramel',t:'Secure Payments',d:'256-bit encryption'},{i:'fa-undo',c:'sage',t:'Easy Returns',d:'30-day guarantee'},{i:'fa-headset',c:'gold',t:'24/7 Support',d:'Always here'},{i:'fa-truck',c:'terracotta',t:'Fast Delivery',d:'Same-day option'}].map(x=>`<div><div class="w-14 h-14 rounded-2xl bg-${x.c}-500/10 flex items-center justify-center mx-auto mb-3"><i class="fas ${x.i} text-xl text-${x.c}-500"></i></div><div class="font-semibold text-cream-900 mb-1">${x.t}</div><div class="text-sm text-cream-800">${x.d}</div></div>`).join('')}</div></section>`;
 }
+
+// ─── SERVICES PAGE ───
+function pageServices(){
+  var filtered=selectedSvcCat==='all'?SERVICES:SERVICES.filter(function(s){return s.cat===selectedSvcCat});
+  return'<section class="py-10 px-4"><div class="max-w-7xl mx-auto"><div class="text-center mb-8"><h1 class="font-display font-extrabold text-3xl md:text-4xl text-cream-900 mb-3">Service Providers</h1><p class="text-cream-800 text-lg max-w-lg mx-auto">Book trusted professionals for any job, right from Vejoin.</p></div>'+
+  '<div class="flex gap-2 overflow-x-auto pb-4 mb-8">'+[{k:'all',l:'All Services'}].concat(SVC_CATS.map(function(c){return {k:c.name.toLowerCase().split(' ')[0],l:c.name}})).map(function(f){return '<button onclick="filterSvc(\''+f.k+'\')" class="svc-cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium border '+(selectedSvcCat===f.k?'border-caramel-500 bg-caramel-500 text-white':'border-cream-400 bg-white text-cream-800 hover:border-caramel-500')+'" data-sc="'+f.k+'">'+f.l+'</button>'}).join('')+'</div>'+
+  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">'+(filtered.length?filtered.map(svccard).join(''):'<div class="col-span-full text-center py-16"><i class="fas fa-concierge-bell text-4xl text-cream-400 mb-3"></i><p class="text-cream-800 font-medium">No services in this category yet</p></div>')+'</div>'+
+  '<div class="text-center mt-12"><div class="bg-gradient-to-r from-cream-900 via-cream-800 to-caramel-700 rounded-3xl p-8 md:p-12 inline-block text-left max-w-2xl"><h3 class="font-display font-extrabold text-2xl text-white mb-3">Are you a service professional?</h3><p class="text-cream-400 mb-6">Join 2,000+ providers on Vejoin. Grow your business and reach new customers.</p><button onclick="go(\'svcapply\')" class="h-12 px-8 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg">Apply as Provider <i class="fas fa-arrow-right ml-2"></i></button></div></div></div></section>';
+}
+
+// ─── SERVICE PROVIDER APPLY PAGE ───
+function pageSvcApply(){
+  return'<section class="py-10 px-4"><div class="max-w-2xl mx-auto"><h1 class="font-display font-extrabold text-3xl text-cream-900 mb-2">Become a Service Provider</h1><p class="text-cream-800 mb-8">Fill out the form below. We review applications within 3 business days.</p><div class="bg-white rounded-2xl p-8 border border-cream-300"><form onsubmit="handleSvcApply(event)" class="space-y-5"><div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-cream-900 mb-1">Business Name</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Your business name"></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Contact Name</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Full name"></div></div><div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-cream-900 mb-1">Email</label><input type="email" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="you@business.com"></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Phone</label><input type="tel" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="+1 (555) 000-0000"></div></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Service Category</label><select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select category</option>'+SVC_CATS.map(function(c){return '<option>'+c.name+'</option>'}).join('')+'</select></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Service Description</label><textarea required rows="4" class="w-full px-4 py-3 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500 resize-none" placeholder="Describe your services, experience, and what makes you unique..."></textarea></div><div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-cream-900 mb-1">Starting Price ($)</label><input type="number" required min="1" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="50"></div><div><label class="block text-sm font-medium text-cream-900 mb-1">City / Area</label><input type="text" required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="Service area"></div></div><div><label class="block text-sm font-medium text-cream-900 mb-1">Years of Experience</label><select required class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500"><option value="">Select</option><option>Less than 1 year</option><option>1-3 years</option><option>3-5 years</option><option>5-10 years</option><option>10+ years</option></select></div><div><label class="block text-sm font-medium text-cream-900 mb-1">License / Certification (optional)</label><input type="text" class="w-full h-11 px-4 rounded-xl border border-cream-400 bg-cream-50 text-cream-900 text-sm focus:outline-none focus:ring-2 focus:ring-caramel-500/40 focus:border-caramel-500" placeholder="License number or certification name"></div><button type="submit" class="w-full h-12 rounded-xl bg-caramel-500 text-white font-semibold hover:bg-caramel-600 shadow-lg shadow-caramel-500/20">Submit Application</button></form></div></div></section>';
+}
+
+// ─── MY BOOKINGS PAGE ───
+function pageMyBookings(){
+  var stC={confirmed:'bg-sage-500/10 text-sage-600',pending:'bg-gold-500/10 text-gold-600',completed:'bg-cream-200 text-cream-800',cancelled:'bg-terracotta-500/10 text-terracotta-500'};
+  var stI={confirmed:'fa-check-circle',pending:'fa-clock',completed:'fa-check-double',cancelled:'fa-times-circle'};
+  return'<section class="py-10 px-4"><div class="max-w-4xl mx-auto"><h1 class="font-display font-extrabold text-3xl text-cream-900 mb-8">My Bookings</h1>'+(BOOKINGS.length?'<div class="space-y-4">'+BOOKINGS.map(function(b){return '<div class="bg-white rounded-2xl border border-cream-300 p-5"><div class="flex items-center justify-between mb-3 flex-wrap gap-2"><div class="flex items-center gap-3"><span class="font-semibold text-cream-900 text-sm">'+b.id+'</span><span class="px-2.5 py-1 rounded-full text-xs font-medium '+stC[b.status]+'"><i class="fas '+stI[b.status]+' mr-1"></i>'+b.status.charAt(0).toUpperCase()+b.status.slice(1)+'</span></div><span class="font-display font-extrabold text-caramel-500">$'+b.price.toFixed(2)+'</span></div><div class="space-y-1.5 mb-3"><div class="flex justify-between text-sm"><span class="text-cream-800">Service</span><span class="font-medium text-cream-900">'+b.svc+'</span></div><div class="flex justify-between text-sm"><span class="text-cream-800">Provider</span><span class="font-medium text-cream-900">'+b.provider+'</span></div><div class="flex justify-between text-sm"><span class="text-cream-800">Date & Time</span><span class="font-medium text-cream-900">'+b.date+' at '+b.time+'</span></div></div><div class="flex gap-2 pt-3 border-t border-cream-200">'+(b.status==='confirmed'?'<button onclick="toast(\'Booking cancelled\',\'info\');this.closest(\'div.space-y-4\')&&this.closest(\'div\').remove()" class="h-9 px-4 rounded-lg border border-terracotta-500 text-terracotta-500 text-sm font-medium hover:bg-terracotta-500/10">Cancel Booking</button>':'')+'<button onclick="toast(\'Contacting provider...\',\'info\')" class="h-9 px-4 rounded-lg border border-cream-400 text-cream-800 text-sm font-medium hover:bg-cream-100">Contact Provider</button></div></div>'}).join('')+'</div>':'<div class="text-center py-20"><i class="fas fa-calendar-check text-5xl text-cream-400 mb-4"></i><p class="text-cream-800 font-medium text-lg">No bookings yet</p><p class="text-cream-500 mt-2">Book a service and it will appear here</p><button onclick="go(\'services\')" class="mt-6 h-11 px-6 rounded-full bg-caramel-500 text-white font-semibold hover:bg-caramel-600">Browse Services</button></div>')+'</div></section>';
+}
+
+// ─── SERVICE PROVIDER DASHBOARD ───
+function pageSvcDashboard(){
+  var svcBookings=[
+    {id:'SVB-001',client:'Emily Roberts',service:'Emergency Plumbing Repair',date:'Jan 16, 2025',time:'10:00 AM',status:'completed',price:85},
+    {id:'SVB-002',client:'James Wilson',service:'Emergency Plumbing Repair',date:'Jan 18, 2025',time:'2:00 PM',status:'pending',price:85},
+    {id:'SVB-003',client:'Sophie Martinez',service:'Emergency Plumbing Repair',date:'Jan 20, 2025',time:'11:30 AM',status:'confirmed',price:85}
+  ];
+  var providerStats={avgRating:4.9,totalReviews:187,completedJobs:145,totalEarnings:3450,thisMonth:620,activeServices:1};
+  var monthlyEarnings=[{m:'Jan',a:620},{m:'Feb',a:0},{m:'Mar',a:0},{m:'Apr',a:0},{m:'May',a:0},{m:'Jun',a:0}];
+  var bookingsHtml=svcBookings.length?svcBookings.map(function(b){var statusClass=b.status==='completed'?'bg-sage-500/10 text-sage-600':b.status==='confirmed'?'bg-caramel-500/10 text-caramel-600':'bg-gold-500/10 text-gold-600';var statusIcon=b.status==='completed'?'fa-check-circle':b.status==='confirmed'?'fa-clock':'fa-pause-circle';return '<div class="bg-white rounded-2xl border border-cream-300 p-4"><div class="flex items-center justify-between mb-3"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-caramel-500/10 flex items-center justify-center"><i class="fas fa-user text-caramel-500"></i></div><div><div class="font-medium text-sm text-cream-900">'+b.client+'</div><div class="text-xs text-cream-800">'+b.service+'</div></div></div><span class="px-2.5 py-1 rounded-full text-xs font-medium '+statusClass+'"><i class="fas '+statusIcon+' mr-1"></i>'+b.status.charAt(0).toUpperCase()+b.status.slice(1)+'</span></div><div class="flex items-center justify-between text-sm"><div class="text-cream-800"><i class="fas fa-calendar mr-1 text-caramel-500"></i>'+b.date+' at '+b.time+'</div><div class="font-display font-bold text-caramel-500">₦'+b.price+'</div></div></div>'}).join(''):'<div class="text-center py-12"><i class="fas fa-calendar-check text-4xl text-cream-400 mb-3"></i><p class="text-cream-800 font-medium">No bookings scheduled</p></div>';
+  var earningsHtml=monthlyEarnings.map(function(e){var height=Math.max(e.a/650*100,2);var color=e.a>0?'var(--accent)':'var(--border)';return '<div class="text-center"><div class="h-24 flex items-end justify-center mb-2"><div class="w-full max-w-[24px] rounded-md" style="height:'+height+'%;background:'+color+'"></div></div><div class="text-[10px] text-cream-800 font-medium">'+e.m+'</div><div class="text-xs font-semibold text-cream-900">₦'+e.a+'</div></div>'}).join('');
+  return '<section class="py-10 px-4"><div class="max-w-7xl mx-auto"><div class="text-center mb-12"><h1 class="font-display font-extrabold text-3xl md:text-4xl text-cream-900 mb-3">Service Provider Dashboard</h1><p class="text-cream-800 text-lg max-w-lg mx-auto">Manage your services, bookings, and earnings.</p></div><div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"><div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Active Services</div><div class="font-display font-extrabold text-2xl text-cream-900">'+providerStats.activeServices+'</div><div class="text-xs text-cream-500 mt-1"><i class="fas fa-wrench text-caramel-500"></i> Listed on platform</div></div><div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Completed Jobs</div><div class="font-display font-extrabold text-2xl text-cream-900">'+providerStats.completedJobs+'</div><div class="text-xs text-sage-500 mt-1"><i class="fas fa-arrow-up"></i> +12 this month</div></div><div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">Rating</div><div class="font-display font-extrabold text-2xl text-cream-900">'+providerStats.avgRating+'</div><div class="text-xs text-gold-500 mt-1"><i class="fas fa-star"></i> ('+providerStats.totalReviews+' reviews)</div></div><div class="bg-white rounded-2xl p-5 border border-cream-300"><div class="text-sm text-cream-800 mb-1">This Month</div><div class="font-display font-extrabold text-2xl text-caramel-500">₦'+providerStats.thisMonth+'</div><div class="text-xs text-cream-800 mt-1">Total earnings</div></div></div><div class="grid lg:grid-cols-3 gap-6 mb-8"><div class="lg:col-span-2"><h2 class="font-display font-bold text-lg text-cream-900 mb-4">Upcoming Bookings</h2><div class="space-y-3">'+bookingsHtml+'</div></div><div><h2 class="font-display font-bold text-lg text-cream-900 mb-4">Your Profile</h2><div class="bg-white rounded-2xl border border-cream-300 p-6"><div class="w-16 h-16 rounded-2xl bg-caramel-500 text-white flex items-center justify-center text-2xl font-display font-extrabold mx-auto mb-4">M</div><h3 class="font-semibold text-cream-900 text-center mb-1">Mike Johnson</h3><p class="text-xs text-cream-800 text-center mb-4">Emergency Plumbing Specialist</p><div class="space-y-3"><button onclick="go(\'services\')" class="w-full h-10 rounded-lg bg-caramel-500 text-white text-sm font-medium hover:bg-caramel-600">View My Services</button><button onclick="toast(\'Opening profile editor...\',\'info\')" class="w-full h-10 rounded-lg border border-cream-400 text-cream-800 text-sm font-medium hover:bg-cream-100">Edit Profile</button></div></div></div></div><div class="bg-white rounded-2xl border border-cream-300 p-6"><h2 class="font-display font-bold text-lg text-cream-900 mb-4">Earnings Overview</h2><div class="grid grid-cols-6 gap-2">'+earningsHtml+'</div></div></div></section>';
+}
+
 
 // ─── CATEGORIES PAGE ───
 function pageCategories(catFilter){
